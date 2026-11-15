@@ -7,6 +7,7 @@ import { lp, switchLocalePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 // شريط التبويب السفلي للرئيسية وصفحة الألعاب (الجوال فقط) — بشكل شريط التطبيق (AppFrame).
+// ⚠️ التبويبات نفسها في `hala/AppFrame.tsx` (TABS): غيّرهما معاً. «الرئيسية» للمسجّل تفتح الاكتشاف (/explore).
 // المحادثات/الإشعارات/الملف خلف الدخول: الزائر يُحوَّل لشاشة الدخول ثم يعود إليها (?next=).
 const TABS = [
   { href: "/", icon: Home, ar: "الرئيسية", en: "Home" },
@@ -30,12 +31,22 @@ export default function PublicTabBar() {
         <div className="flex h-16 max-w-lg mx-auto">
           {TABS.map(({ href, icon: Icon, ar, en }) => {
             const active = href === current;
-            return (
-              <Link key={href} href={PUBLIC.includes(href) ? lp(locale, href) : href} aria-current={active ? "page" : undefined}
-                className={cn("flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 h-full", active ? "text-h-primary" : "text-h-text2")}>
+            const cls = cn("flex-1 min-w-0 flex-col items-center justify-center gap-0.5 h-full", active ? "text-h-primary" : "text-h-text2");
+            const inner = (
+              <>
                 <Icon size={24} strokeWidth={active ? 2.4 : 1.9} className={active ? "fill-h-primary/15" : ""} />
                 <span className="text-[10px] font-bold whitespace-nowrap">{locale === "ar" ? ar : en}</span>
-              </Link>
+              </>
+            );
+            // الرئيسية: الزائر ← صفحة الهبوط، المسجّل ← الاكتشاف (التبديل بـ CSS كبقية auth-in/auth-out)
+            if (href === "/") return (
+              <span key={href} className="contents">
+                <Link href={lp(locale, "/")} aria-current={active ? "page" : undefined} className={cn(cls, "auth-out flex")}>{inner}</Link>
+                <Link href="/explore" className={cn(cls, "auth-in flex")}>{inner}</Link>
+              </span>
+            );
+            return (
+              <Link key={href} href={PUBLIC.includes(href) ? lp(locale, href) : href} aria-current={active ? "page" : undefined} className={cn(cls, "flex")}>{inner}</Link>
             );
           })}
         </div>

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Crown, Eye, Heart, MessageCircle, Settings, UserCircle2, Users } from "lucide-react";
+import { Bell, Crown, Eye, Gamepad2, Home, MessageCircle, Settings, UserCircle2, Users } from "lucide-react";
 import AppShell from "@/components/hala/AppShell";
 import HalaLogo from "@/components/hala/HalaLogo";
 import Avatar from "@/components/hala/Avatar";
@@ -19,12 +19,14 @@ import { setTitleBadge } from "@/lib/browserNotify";
 import { getToken } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-// التبويبات الأربعة كما في iOS (TabItem)
+// التبويبات الخمسة — ⚠️ نفسها (ترتيباً وتسميةً وأيقونةً) في شريط الصفحات العامة `layout/PublicTabBar.tsx`: غيّرهما معاً.
+// «الرئيسية» للمسجّل = الاكتشاف، و«ألعاب» صفحة عامة (/games) تعرض الشريط نفسه للعودة.
 const TABS = [
-  { href: "/explore", icon: Heart, label: "الاكتشاف", badge: null },
+  { href: "/explore", icon: Home, label: "الرئيسية", badge: null },
   { href: "/chats", icon: MessageCircle, label: "المحادثات", badge: "chats" },
+  { href: "/games", icon: Gamepad2, label: "ألعاب", badge: null },
   { href: "/notifications", icon: Bell, label: "الإشعارات", badge: "notifications" },
-  { href: "/profile", icon: UserCircle2, label: "ملفي", badge: null },
+  { href: "/profile", icon: UserCircle2, label: "الملف الشخصي", badge: null },
 ] as const;
 
 const EXTRA = [
@@ -68,12 +70,12 @@ function TabLink({ href, icon: Icon, label, badge, active }: { href: string; ico
   const n = useBadgeCount(badge || null);
   return (
     <Link href={href} aria-current={active ? "page" : undefined}
-      className={cn("flex-1 flex flex-col items-center justify-center gap-0.5 h-full relative", active ? "text-h-primary" : "text-h-text2")}>
+      className={cn("flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 h-full relative", active ? "text-h-primary" : "text-h-text2")}>
       <span className="relative">
-        <Icon size={25} strokeWidth={active ? 2.4 : 1.9} className={active ? "fill-h-primary/15" : ""} />
+        <Icon size={24} strokeWidth={active ? 2.4 : 1.9} className={active ? "fill-h-primary/15" : ""} />
         <Count n={n} className="absolute -top-1.5 -end-2.5" />
       </span>
-      <span className="text-[10.5px] font-bold">{label}</span>
+      <span className="text-[10px] font-bold whitespace-nowrap">{label}</span>
     </Link>
   );
 }
