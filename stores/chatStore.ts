@@ -7,7 +7,9 @@ import { idOf } from "@/lib/utils";
 
 type Thread = { items: Message[]; hasMore: boolean; nextBefore: string | null; loaded: boolean; loadingOlder?: boolean };
 
-const CACHE = "hala-cache:conversations";
+// ⚠️ الكاش لكل حساب: كان مفتاحاً واحداً فيعرض محادثات الحساب السابق بعد الدخول بحساب آخر
+//    (ويبقى ظاهراً إن فشل جلب قائمة الحساب الجديد)
+const CACHE = (me: string) => `hala-cache:conversations:${me}`;
 
 function sortConvs(list: Conversation[]) {
   const t = (c: Conversation) => new Date(c.lastMessage?.createdAt || c.updatedAt || c.createdAt).getTime();
@@ -97,22 +99,31 @@ export const useChatStore = create<ChatState>((set, get) => {
     typing: {},
     active: null,
 
-    setMe: (id) => set({ me: id }),
+    // حساب مختلف ← لا شيء من حالة الحساب السابق (القائمة، الرسائل، المفتوحة)
+    setMe: (id) => {
+      if (get().me === id) return;
+      pendingFiles.clear();
+      set({ me: id, conversations: [], loaded: false, threads: {}, typing: {}, active: null });
+    },
 
     loadConversations: async () => {
+      const me = get().me;
+      if (!me) return;
       if (!get().loaded) {
         try {
-          const c = localStorage.getItem(CACHE);
+          localStorage.removeItem("hala-cache:conversations"); // المفتاح القديم المشترك بين الحسابات
+          const c = localStorage.getItem(CACHE(me));
           if (c) set({ conversations: JSON.parse(c) });
         } catch {}
       }
       const res = await chatAPI.conversations("all=true&limit=200");
+      if (get().me !== me) return; // تبدّل الحساب أثناء الطلب
       const d = res.data as { conversations?: Conversation[] } | undefined;
       if (res.success && d?.conversations) {
         const active = get().active;
         const list = sortConvs(d.conversations.map((c) => (c._id === active ? { ...c, unreadCount: 0 } : c)));
         set({ conversations: list, loaded: true });
-        try { localStorage.setItem(CACHE, JSON.stringify(list.slice(0, 100))); } catch {}
+        try { localStorage.setItem(CACHE(me), JSON.stringify(list.slice(0, 100))); } catch {}
       } else set({ loaded: true });
     },
 

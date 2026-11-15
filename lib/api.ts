@@ -43,6 +43,8 @@ export function clearTokens() {
     localStorage.removeItem(TOKEN);
     localStorage.removeItem(REFRESH);
     localStorage.removeItem("user");
+    // كاش الحساب (المحادثات…) لا يبقى بعد انتهاء الجلسة — يشمل مسار 401 الذي لا يمرّ بـ logout()
+    Object.keys(localStorage).filter((k) => k.startsWith("hala-cache:")).forEach((k) => localStorage.removeItem(k));
     document.documentElement.dataset.auth = "out";
   } catch { /* storage blocked */ }
 }

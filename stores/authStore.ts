@@ -3,6 +3,20 @@
 import { create } from "zustand";
 import type { User } from "@/types";
 import { authAPI, clearTokens, getToken, setTokens, type ApiResult } from "@/lib/api";
+import { disconnectSocket } from "@/lib/socket";
+import { useChatStore } from "@/stores/chatStore";
+import { useStoryStore } from "@/stores/storyStore";
+import { useBadges } from "@/stores/badgeStore";
+import { usePresence } from "@/stores/presenceStore";
+
+/** يمحو كل ما يخصّ الحساب الحالي من الذاكرة: عند الخروج، وعند الدخول بحساب غير الذي في الذاكرة */
+function resetAccountData() {
+  disconnectSocket();
+  useChatStore.getState().reset();
+  useStoryStore.getState().reset();
+  useBadges.getState().set(0);
+  usePresence.setState({ connected: false, online: {} });
+}
 
 type AuthPayload = { token?: string; refreshToken?: string; user?: User; isNewUser?: boolean };
 
@@ -64,6 +78,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     const p = extract(res as ApiResult<AuthPayload>);
     if (!res.success || !p.token) return null;
+    // دخول فوق جلسة أخرى (أو بعد انتهائها بلا «خروج»): لا يبقى شيء من الحساب السابق
+    const prev = useAuthStore.getState().user;
+    if (!prev || !p.user || myId(prev) !== myId(p.user)) {
+      clearTokens();
+      resetAccountData();
+    }
     setTokens(p.token, p.refreshToken);
     if (p.user) {
       localStorage.setItem("user", JSON.stringify(p.user));
@@ -88,6 +108,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     if (res.status === 401 || res.status === 403) {
       clearTokens();
+      resetAccountData();
       set({ user: null, ready: true });
       return null;
     }
@@ -102,10 +123,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
-    clearTokens();
-    try {
-      Object.keys(localStorage).filter((k) => k.startsWith("hala-cache:")).forEach((k) => localStorage.removeItem(k));
-    } catch {}
+    clearTokens(); // يمحو hala-cache:* أيضاً
+    resetAccountData();
     set({ user: null });
   },
 }));
