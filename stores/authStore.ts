@@ -8,6 +8,7 @@ import { useChatStore } from "@/stores/chatStore";
 import { useStoryStore } from "@/stores/storyStore";
 import { useBadges } from "@/stores/badgeStore";
 import { usePresence } from "@/stores/presenceStore";
+import { useLudo } from "@/stores/ludoStore";
 
 /** يمحو كل ما يخصّ الحساب الحالي من الذاكرة: عند الخروج، وعند الدخول بحساب غير الذي في الذاكرة */
 function resetAccountData() {
@@ -16,6 +17,7 @@ function resetAccountData() {
   useStoryStore.getState().reset();
   useBadges.getState().set(0);
   usePresence.setState({ connected: false, online: {} });
+  useLudo.getState().reset();
 }
 
 type AuthPayload = { token?: string; refreshToken?: string; user?: User; isNewUser?: boolean };

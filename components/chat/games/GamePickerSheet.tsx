@@ -31,6 +31,20 @@ export default function GamePickerSheet({ open, onClose, conversationId, initial
   const list = GAME_KINDS.filter((k) => !enabled || enabled.includes(k.kind));
   const hasQuestions = kind !== "two_truths_lie";
 
+  const [ludoBusy, setLudoBusy] = useState(false);
+  const inviteLudo = async () => {
+    setLudoBusy(true);
+    const r = await gameApi.ludoInvite(conversationId);
+    setLudoBusy(false);
+    const m = r.data?.message as Message | undefined;
+    if (r.success && m) {
+      useChatStore.getState().applyMessage({ ...m, conversationId });
+      onClose();
+      return;
+    }
+    toast.error(r.message || "تعذّر إرسال الدعوة");
+  };
+
   const start = async () => {
     setBusy(true);
     const r = await gameApi.start(conversationId, kind, { level: hasQuestions ? level : "light", source: hasQuestions ? source : "default" });
@@ -47,6 +61,16 @@ export default function GamePickerSheet({ open, onClose, conversationId, initial
   return (
     <Sheet open={open} onClose={onClose} title="ألعاب">
       <div className="space-y-4 py-2">
+        {/* 🎲 هلا لودو: دعوة لمباراة مباشرة بينكما (تبدأ حين يقبل) */}
+        <button onClick={inviteLudo} disabled={ludoBusy}
+          className="w-full rounded-2xl p-3.5 h-gradient text-white flex items-center gap-3 text-start disabled:opacity-60 transition active:scale-[.98]">
+          <span className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">🎲</span>
+          <span className="flex-1">
+            <span className="block font-black">تحدَّ في هلا لودو</span>
+            <span className="block text-xs opacity-90">مباراة مباشرة بينكما — تبدأ حين يقبل</span>
+          </span>
+        </button>
+        <p className="text-xs font-bold text-h-text2 -mb-1">أو لعبة داخل المحادثة</p>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="اللعبة">
           {list.map((k) => (
             <button key={k.kind} role="radio" aria-checked={kind === k.kind} onClick={() => setKind(k.kind)}

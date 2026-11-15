@@ -7,7 +7,7 @@ import { lp, switchLocalePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 // شريط التبويب السفلي للرئيسية وصفحة الألعاب (الجوال فقط) — بشكل شريط التطبيق (AppFrame).
-// ⚠️ التبويبات نفسها في `hala/AppFrame.tsx` (TABS): غيّرهما معاً. «الرئيسية» للمسجّل تفتح الاكتشاف (/explore).
+// ⚠️ التبويبات نفسها في `hala/AppFrame.tsx` (TABS): غيّرهما معاً. للمسجّل: «الرئيسية» ← /explore و«ألعاب» ← /play.
 // المحادثات/الإشعارات/الملف خلف الدخول: الزائر يُحوَّل لشاشة الدخول ثم يعود إليها (?next=).
 const TABS = [
   { href: "/", icon: Home, ar: "الرئيسية", en: "Home" },
@@ -38,11 +38,13 @@ export default function PublicTabBar() {
                 <span className="text-[10px] font-bold whitespace-nowrap">{locale === "ar" ? ar : en}</span>
               </>
             );
-            // الرئيسية: الزائر ← صفحة الهبوط، المسجّل ← الاكتشاف (التبديل بـ CSS كبقية auth-in/auth-out)
-            if (href === "/") return (
+            // الرئيسية: الزائر ← صفحة الهبوط، المسجّل ← الاكتشاف · ألعاب: الزائر ← /games التعريفية، المسجّل ← /play
+            // (التبديل بـ CSS كبقية auth-in/auth-out)
+            const signedIn = href === "/" ? "/explore" : href === "/games" ? "/play" : null;
+            if (signedIn) return (
               <span key={href} className="contents">
-                <Link href={lp(locale, "/")} aria-current={active ? "page" : undefined} className={cn(cls, "auth-out flex")}>{inner}</Link>
-                <Link href="/explore" className={cn(cls, "auth-in flex")}>{inner}</Link>
+                <Link href={lp(locale, href)} aria-current={active ? "page" : undefined} className={cn(cls, "auth-out flex")}>{inner}</Link>
+                <Link href={signedIn} className={cn(cls, "auth-in flex")}>{inner}</Link>
               </span>
             );
             return (

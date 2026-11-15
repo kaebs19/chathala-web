@@ -68,6 +68,17 @@ export const gameApi = {
   history: (conversationId: string) => api(g(`/history/${conversationId}`)),
   /** بلاغ عن سؤال من «أسئلتنا» فقط (questionId بصيغة "u:<id>") */
   reportQuestion: (questionId: string, messageId: string) => api(g("/report-question"), { body: { questionId, messageId } }),
+  /** 🎲 دعوة هلا لودو في المحادثة — data.message (رسالة type:'game' بـ game.kind = 'ludo') */
+  ludoInvite: (conversationId: string) =>
+    api(g("/ludo/invite"), { body: { conversationId, mode: "quick" } }) as Promise<ApiResult<{ message?: Record<string, unknown> }>>,
+  /** قبول/رفض/إلغاء — القبول يبدأ المباراة (data.ludo = حالتها) */
+  ludoRespond: (messageId: string, action: "accept" | "decline" | "cancel") =>
+    api(g(`/ludo/${messageId}/respond`), { body: { action } }) as Promise<ApiResult<{ game?: LudoInviteState; ludo?: Record<string, unknown> }>>,
+};
+
+export type LudoInviteState = {
+  kind: "ludo"; status: "pending" | "playing" | "finished" | "expired" | "cancelled" | "declined";
+  players: [string, string]; mode?: string; gameId?: string | null; winner?: string | null; expiresAt?: string;
 };
 
 export function qText(q?: GameQuestion | null): string {

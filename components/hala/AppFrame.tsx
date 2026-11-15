@@ -12,6 +12,7 @@ import { useAuthStore, myId } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 import { useBadges } from "@/stores/badgeStore";
 import { useStoryStore } from "@/stores/storyStore";
+import { useLudo } from "@/stores/ludoStore";
 import { usePresence } from "@/stores/presenceStore";
 import { useRealtime } from "@/hooks/useRealtime";
 import StoryHost from "@/components/stories/StoryHost";
@@ -21,11 +22,11 @@ import { getToken } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 // التبويبات الخمسة — ⚠️ نفسها (ترتيباً وتسميةً وأيقونةً) في شريط الصفحات العامة `layout/PublicTabBar.tsx`: غيّرهما معاً.
-// «الرئيسية» للمسجّل = الاكتشاف، و«ألعاب» صفحة عامة (/games) تعرض الشريط نفسه للعودة.
+// «الرئيسية» للمسجّل = الاكتشاف، و«ألعاب» = هلا لودو (/play). الزائر يرى /games التعريفية.
 const TABS = [
   { href: "/explore", icon: Home, label: "الرئيسية", badge: null },
   { href: "/chats", icon: MessageCircle, label: "المحادثات", badge: "chats" },
-  { href: "/games", icon: Gamepad2, label: "ألعاب", badge: null },
+  { href: "/play", icon: Gamepad2, label: "ألعاب", badge: null },
   { href: "/notifications", icon: Bell, label: "الإشعارات", badge: "notifications" },
   { href: "/profile", icon: UserCircle2, label: "الملف الشخصي", badge: null },
 ] as const;
@@ -153,6 +154,13 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
   }, [id, setMe, loadConversations]);
 
   useRealtime(!!id);
+
+  // مباراة لودو بدأت وهو في صفحة أخرى (قُبلت دعوته، اكتمل الطابور) ← تُفتح، وإلا تمرّ أدواره بلا علمه
+  const ludoGameId = useLudo((s) => (s.game && s.game.phase !== "ended" ? s.game.gameId : null));
+  useEffect(() => {
+    if (ludoGameId && pathname !== "/play") router.push("/play");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ludoGameId]);
   const unreadTotal = useChatStore((s) => s.conversations.reduce((n, c) => n + (c.isMuted ? 0 : c.unreadCount || 0), 0));
   useEffect(() => { setTitleBadge(unreadTotal); }, [unreadTotal, pathname]);
 

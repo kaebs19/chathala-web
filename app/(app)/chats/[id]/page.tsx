@@ -13,7 +13,7 @@ import { toast } from "@/components/hala/Toast";
 import MessageBubble from "@/components/chat/MessageBubble";
 import ReportSheet from "@/components/chat/ReportSheet";
 import StickerPanel from "@/components/chat/StickerPanel";
-import { GameCard, GamePickerSheet } from "@/components/chat/games";
+import { GameCard, GamePickerSheet, LudoInviteCard } from "@/components/chat/games";
 import { useStickers } from "@/lib/stickers";
 import { useAuthStore } from "@/stores/authStore";
 import { blockStateOf, partnerOf } from "@/components/chat/ConversationList";
@@ -406,7 +406,9 @@ export default function ChatRoomPage() {
                   {m.type === "game" && m.game && !m.isDeleted ? (
                     // بطاقة اللعبة خارج فقاعة التدرّج (ألوانها لا تتعارض)
                     <div className={cn("flex mt-2", mine ? "justify-end" : "justify-start")}>
-                      <GameCard message={m} me={me} conversationId={id} canPlay={canSend} />
+                      {(m.game as { kind?: string }).kind === "ludo"
+                        ? <LudoInviteCard message={m} me={me} conversationId={id} canPlay={canSend} otherName={partner?.name || "الطرف الآخر"} />
+                        : <GameCard message={m} me={me} conversationId={id} canPlay={canSend} />}
                     </div>
                   ) : (
                     <MessageBubble m={m} mine={mine} onImage={setLightbox} onMenu={onMenu} onRetry={onRetry} showTail={showTail} />

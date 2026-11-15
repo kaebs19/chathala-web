@@ -346,3 +346,12 @@ html { scroll-padding-top: 80px; }
   background: color-mix(in srgb, var(--h-primary) 8%, transparent);
   border-radius: 14px; padding: 14px 18px; font-weight: 600; color: var(--h-text);
 }
+
+/* هلا لودو (components/ludo) */
+@keyframes ludo-pulse { 0%, 100% { transform: scale(.92); opacity: 1 } 50% { transform: scale(1.12); opacity: .35 } }
+.ludo-pulse { transform-box: fill-box; transform-origin: center; animation: ludo-pulse 1.4s ease-in-out infinite; }
+@keyframes ludo-die-roll { 0% { transform: rotate(0) } 50% { transform: rotate(180deg) scale(.85) } 100% { transform: rotate(360deg) } }
+.ludo-die-roll { animation: ludo-die-roll .42s linear infinite; }
+@keyframes ludo-die-ready { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.ludo-die-ready { animation: ludo-die-ready 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ludo-pulse, .ludo-die-roll, .ludo-die-ready { animation: none; } }

@@ -6,6 +6,7 @@ import { getToken } from "@/lib/api";
 import { useChatStore } from "@/stores/chatStore";
 import { usePresence } from "@/stores/presenceStore";
 import { useBadges } from "@/stores/badgeStore";
+import { useLudo } from "@/stores/ludoStore";
 import { toast } from "@/components/hala/Toast";
 import { idOf } from "@/lib/utils";
 import type { Message } from "@/types";
@@ -30,10 +31,15 @@ export function useRealtime(enabled: boolean) {
     };
     const onDisconnect = () => pres().setConnected(false);
     const onReconnect = () => {
+      // مباراة لودو مفتوحة: الحالة ربما تقدّمت أثناء الانقطاع، والعودة تلغي «منقطع» عند الخصم
+      if (useLudo.getState().game) useLudo.getState().resume();
       chat().loadConversations();
       const active = chat().active;
       if (active) chat().loadMessages(active);
     };
+
+    // هلا لودو على السوكت نفسه (stores/ludoStore.ts)
+    useLudo.getState().attach(s);
 
     s.on("connect", onConnect);
     s.on("disconnect", onDisconnect);
