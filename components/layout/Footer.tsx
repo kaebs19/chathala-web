@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import HalaLogo from "@/components/hala/HalaLogo";
+import PublicTabBar from "@/components/layout/PublicTabBar";
 import StoreBadges from "@/components/landing/StoreBadges";
 import { Heart } from "lucide-react";
 import { lp, switchLocalePath } from "@/lib/i18n";
@@ -34,6 +35,7 @@ export default function Footer() {
   const locale = sw.locale;
   const t = T[locale];
   return (
+    <>
     <footer className="bg-bg-secondary border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -75,5 +77,8 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    {/* شريط التبويب السفلي (الرئيسية والألعاب، الجوال) — هنا ليأتي فراغه بعد التذييل */}
+    <PublicTabBar />
+    </>
   );
 }

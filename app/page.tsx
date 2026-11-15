@@ -2,10 +2,9 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AppShell from "@/components/hala/AppShell";
 import AdSenseScript from "@/components/shared/AdSenseScript";
-import LatestArticles from "@/components/blog/LatestArticles";
 import { hreflang } from "@/lib/i18n";
 import type { Metadata } from "next";
-import { Features, FinalCta, Hero, StartHere, Stats } from "@/components/landing/HomeSections";
+import { Hero } from "@/components/landing/HomeSections";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/lib/links";
 import { SITE_URL } from "@/lib/seo";
 
@@ -50,7 +49,7 @@ const JSON_LD = {
 };
 
 // الرئيسية للزائر: بهوية التطبيق (فاتح/داكن). لا صور مستخدمين حقيقيين هنا —
-// المحادثة في الواجهة توضيحية (ChatMockup)، وكان «مستخدمون يتواصلون الآن» يعرض أسماء وصوراً حقيقية لكل زائر.
+// بطاقات الاكتشاف توضيحية (HomeDeck)، وكان «مستخدمون يتواصلون الآن» يعرض أسماء وصوراً حقيقية لكل زائر.
 export default function Home() {
   return (
     <AppShell>
@@ -59,11 +58,6 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Stats />
-        <Features />
-        <StartHere />
-        <LatestArticles locale="ar" />
-        <FinalCta />
       </main>
       <Footer />
     </AppShell>

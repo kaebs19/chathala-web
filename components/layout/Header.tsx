@@ -15,15 +15,15 @@ import { lp, switchLocalePath } from "@/lib/i18n";
 // المسارات بصيغتها العربية وتُحوَّل بـ lp() — اللغة من المسار (/en…) فلا حاجة لتمريرها.
 const T = {
   ar: {
-    sections: [["/#features", "المزايا"], ["/games", "الألعاب"], ["/blog", "المقالات"]],
-    more: [["/about", "عن هلا"], ["/download", "تحميل التطبيق"], ["/support", "الدعم"], ["/contact", "اتصل بنا"]],
+    sections: [["/games", "الألعاب"], ["/blog", "المقالات"], ["/download", "تحميل التطبيق"]],
+    more: [["/about", "عن هلا"], ["/support", "الدعم"], ["/contact", "اتصل بنا"]],
     home: "هلا — الرئيسية", navSections: "أقسام الصفحة", light: "الوضع الفاتح", dark: "الوضع الداكن",
     login: "دخول", start: "ابدأ مجاناً", chats: "محادثاتي", me: "ملفي", close: "إغلاق القائمة", menu: "القائمة",
     haveAccount: "لدي حساب — دخول", orDownload: "أو حمّل التطبيق", other: "English", otherShort: "EN",
   },
   en: {
-    sections: [["/#features", "Features"], ["/games", "Games"], ["/blog", "Blog"]],
-    more: [["/about", "About Hala"], ["/download", "Download"], ["/support", "Support"], ["/contact", "Contact"]],
+    sections: [["/games", "Games"], ["/blog", "Blog"], ["/download", "Download"]],
+    more: [["/about", "About Hala"], ["/support", "Support"], ["/contact", "Contact"]],
     home: "Hala — Home", navSections: "Page sections", light: "Light mode", dark: "Dark mode",
     login: "Log in", start: "Start free", chats: "My chats", me: "My profile", close: "Close menu", menu: "Menu",
     haveAccount: "I have an account — log in", orDownload: "Or download the app", other: "العربية", otherShort: "ع",

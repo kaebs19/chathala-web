@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Features, FinalCta, Hero, StartHere, Stats } from "@/components/landing/HomeSections";
-import LatestArticles from "@/components/blog/LatestArticles";
+import { Hero } from "@/components/landing/HomeSections";
 import { pageMeta } from "@/lib/seo";
 import { hreflang } from "@/lib/i18n";
 
@@ -14,11 +13,6 @@ export default function HomeEn() {
   return (
     <main>
       <Hero locale="en" />
-      <Stats locale="en" />
-      <Features locale="en" />
-      <StartHere locale="en" />
-      <LatestArticles locale="en" />
-      <FinalCta locale="en" />
     </main>
   );
 }
