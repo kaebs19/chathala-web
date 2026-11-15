@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { AlertCircle, Check, CheckCheck, Clock, EyeOff, Gamepad2, MapPin, Mic, Smartphone, Timer, Video } from "lucide-react";
 import VoicePlayer from "@/components/chat/VoicePlayer";
+import { systemText } from "@/components/chat/ConversationList";
 import type { Message } from "@/types";
 import { cn, formatTime, getImageUrl } from "@/lib/utils";
 
@@ -132,7 +133,7 @@ const MessageBubble = memo(function MessageBubble({ m, mine, onImage, onMenu, on
   if (m.type === "system") {
     return (
       <div className="flex justify-center my-2">
-        <span className="max-w-[85%] text-center text-xs font-semibold text-h-text2 bg-h-chip rounded-full px-3 py-1.5 leading-5">{m.content}</span>
+        <span className="max-w-[85%] text-center text-xs font-semibold text-h-text2 bg-h-chip rounded-full px-3 py-1.5 leading-5">{systemText(m.content)}</span>
       </div>
     );
   }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, CheckCheck, Image as ImageIcon, Inbox, MessageCircle, Search, BellOff } from "lucide-react";
 import Avatar from "@/components/hala/Avatar";
 import StoryBar from "@/components/stories/StoryBar";
@@ -26,8 +26,19 @@ export function blockStateOf(c?: Conversation | null): "iBlocked" | "blockedMe" 
   return b.iBlocked ? "iBlocked" : b.blockedMe ? "blockedMe" : null;
 }
 
+/** رسائل النظام الجديدة نصّها JSON ثنائي اللغة {textAr, textEn, action} — النسخ القديمة نصّ عادي */
+export function systemText(content?: string | null): string {
+  const c = content || "";
+  if (!c.startsWith("{")) return c;
+  try {
+    const j = JSON.parse(c) as { textAr?: string; text?: string; textEn?: string };
+    return j.textAr || j.text || j.textEn || "";
+  } catch { return c; }
+}
+
 export function previewText(m?: Message | null): string {
   if (!m) return "";
+  if (m.type === "system") return systemText(m.content);
   if (m.isDeleted) return "تم حذف هذه الرسالة";
   switch (m.type) {
     case "image": return m.imageSource === "sticker" ? "ملصق" : "📷 صورة";
@@ -44,7 +55,11 @@ export default function ConversationList() {
   const pathname = usePathname();
   const { conversations, loaded, me, typing } = useChatStore();
   const online = usePresence((s) => s.online);
-  const [tab, setTab] = useState<Tab>("all");
+  const router = useRouter();
+  const params = useSearchParams();
+  const fromUrl = params.get("tab");
+  const tab: Tab = fromUrl === "unread" || fromUrl === "requests" || fromUrl === "sent" ? fromUrl : "all";
+  const setTab = (t: Tab) => router.replace(t === "all" ? pathname : `${pathname}?tab=${t}`, { scroll: false });
   const [q, setQ] = useState("");
 
   const requests = conversations.filter((c) => c.status === "pending" && c.creator !== me);

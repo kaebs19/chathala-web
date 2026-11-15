@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Bell, Crown, Eye, Gamepad2, Home, MessageCircle, Settings, UserCircle2, Users } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Bell, CircleDashed, Crown, Eye, Gamepad2, Home, Inbox, MessageCircle, Settings, UserCircle2, Users } from "lucide-react";
 import AppShell from "@/components/hala/AppShell";
 import HalaLogo from "@/components/hala/HalaLogo";
 import Avatar from "@/components/hala/Avatar";
@@ -11,6 +11,7 @@ import { Spinner } from "@/components/hala/Common";
 import { useAuthStore, myId } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 import { useBadges } from "@/stores/badgeStore";
+import { useStoryStore } from "@/stores/storyStore";
 import { usePresence } from "@/stores/presenceStore";
 import { useRealtime } from "@/hooks/useRealtime";
 import StoryHost from "@/components/stories/StoryHost";
@@ -40,6 +41,8 @@ function useBadgeCount(key: string | null) {
   const requests = useChatStore((s) => s.conversations.filter((c) => c.status === "pending" && c.creator !== s.me).length);
   const notif = useBadges((s) => s.notifications);
   if (key === "chats") return chats + requests;
+  if (key === "chatsOnly") return chats; // الشريط الجانبي: الطلبات لها بندها
+  if (key === "requests") return requests;
   if (key === "notifications") return notif;
   return 0;
 }
@@ -53,16 +56,54 @@ function Count({ n, className }: { n: number; className?: string }) {
   );
 }
 
+const sideCls = (active: boolean) => cn("w-full flex items-center gap-3 h-12 px-4 rounded-xl text-[15px] font-bold transition text-start",
+  active ? "bg-h-primary/10 text-h-primary" : "text-h-text2 hover:bg-h-input hover:text-h-text");
+
 function SideLink({ href, icon: Icon, label, badge, active }: { href: string; icon: React.ElementType; label: string; badge?: string | null; active: boolean }) {
   const n = useBadgeCount(badge || null);
   return (
-    <Link href={href} aria-current={active ? "page" : undefined}
-      className={cn("flex items-center gap-3 h-12 px-4 rounded-xl text-[15px] font-bold transition",
-        active ? "bg-h-primary/10 text-h-primary" : "text-h-text2 hover:bg-h-input hover:text-h-text")}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={sideCls(active)}>
       <Icon size={22} strokeWidth={active ? 2.4 : 2} />
       <span className="flex-1">{label}</span>
       <Count n={n} />
     </Link>
+  );
+}
+
+/** «المحادثات» و«الطلبات» في الشريط الجانبي: الطلبات = /chats?tab=requests (فلتر القائمة نفسها) */
+function ChatSideLinks() {
+  const pathname = usePathname();
+  const tab = useSearchParams().get("tab");
+  const inChats = pathname === "/chats" || pathname.startsWith("/chats/");
+  return (
+    <>
+      <SideLink href="/chats" icon={MessageCircle} label="المحادثات" badge="chatsOnly" active={inChats && tab !== "requests"} />
+      <SideLink href="/chats?tab=requests" icon={Inbox} label="الطلبات" badge="requests" active={inChats && tab === "requests"} />
+    </>
+  );
+}
+
+/** «القصص»: يفتح عارض القصص من أول صاحب قصة لم تُشاهَد؛ بلا قصص ← قصة جديدة */
+function StoriesSideButton() {
+  const me = myId(useAuthStore((s) => s.user));
+  const { feed, feedLoaded, refreshFeed, openViewer, openComposer } = useStoryStore();
+  useEffect(() => { if (!feedLoaded) refreshFeed(); }, [feedLoaded, refreshFeed]);
+  const others = feed.filter((o) => o._id !== me);
+  const unseen = others.filter((o) => o.hasUnseen).length;
+  const open = () => {
+    if (!others.length) return openComposer();
+    const first = others.findIndex((o) => o.hasUnseen);
+    openViewer({ ownerIds: others.map((o) => o._id), startIndex: Math.max(0, first) });
+  };
+  return (
+    <button type="button" onClick={open} className={sideCls(false)}>
+      <span className={cn("relative", unseen && "text-h-primary")}>
+        <CircleDashed size={22} strokeWidth={2} />
+        {unseen > 0 && <span className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full h-gradient border-2 border-h-card" />}
+      </span>
+      <span className="flex-1">القصص</span>
+      {unseen > 0 && <span className="text-xs font-extrabold text-h-primary">{unseen} جديدة</span>}
+    </button>
   );
 }
 
@@ -141,7 +182,10 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
             <span className={cn("w-2 h-2 rounded-full", connected ? "bg-[#22C55E]" : "bg-h-text2/40")} title={connected ? "متصل" : "غير متصل"} />
           </Link>
           <nav className="flex flex-col gap-1" aria-label="التنقّل">
-            {TABS.map((t) => <SideLink key={t.href} {...t} active={isActive(t.href)} />)}
+            {TABS.map((t) => t.href === "/chats" ? (
+              <Suspense key={t.href} fallback={<SideLink {...t} badge="chatsOnly" active={isActive(t.href)} />}><ChatSideLinks /></Suspense>
+            ) : <SideLink key={t.href} {...t} active={isActive(t.href)} />)}
+            <StoriesSideButton />
             <div className="h-px bg-h-divider my-2 mx-3" />
             {EXTRA.map((t) => <SideLink key={t.href} {...t} active={isActive(t.href)} />)}
           </nav>
