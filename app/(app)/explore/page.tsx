@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, MessageCircle, RefreshCw, SlidersHorizontal, Star, X, Compass } from "lucide-react";
+import { Heart, MessageCircle, RefreshCw, Send, SlidersHorizontal, Star, X, Compass } from "lucide-react";
 import SwipeCardView, { type SwipeCardHandle, type SwipeDir } from "@/components/explore/SwipeCard";
 import Sheet from "@/components/hala/Sheet";
 import Button from "@/components/hala/Button";
-import Field from "@/components/hala/Field";
 import Avatar from "@/components/hala/Avatar";
 import HalaLogo from "@/components/hala/HalaLogo";
 import { Chip, EmptyState, IconButton, Spinner } from "@/components/hala/Common";
@@ -16,9 +15,14 @@ import { chatAPI, exploreAPI } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 import type { SwipeCard } from "@/types";
+import { ageOf, cn } from "@/lib/utils";
+import { countryName } from "@/lib/countries";
 
 type Filters = { gender: "" | "male" | "female"; minAge: number; maxAge: number; lastActiveWithin: "" | "1h" | "1d" | "1w" };
 const FKEY = "hala-explore-filters";
+const MSG_MAX = 300;
+// بدايات جاهزة للرسالة السريعة — بصيغة لا تتغيّر بجنس المستلم
+const OPENERS = ["هلا 👋 كيف يومك؟", "ملفك لفتني، نسولف؟ 😊", "وش أكثر شي تحبه بمدينتك؟", "تلعب «هل تفضّل؟» 🎲"];
 const DEFAULT: Filters = { gender: "", minAge: 18, maxAge: 60, lastActiveWithin: "" };
 
 type Match = { conversationId?: string; user?: { _id: string; name: string; profileImage?: string } };
@@ -163,7 +167,7 @@ export default function ExplorePage() {
         <div className="flex items-center justify-center gap-4 sm:gap-5 pt-4" aria-label="إجراءات">
           <ActionBtn label="تخطٍّ" disabled={!top} onClick={() => topRef.current?.fling("dislike")} className="w-14 h-14 text-[#EF4444]"><X size={28} strokeWidth={3} /></ActionBtn>
           <ActionBtn label="سوبر لايك" disabled={!top} onClick={() => topRef.current?.fling("superlike")} className="w-12 h-12 text-[#3B82F6]"><Star size={22} strokeWidth={2.6} className="fill-[#3B82F6]/20" /></ActionBtn>
-          <ActionBtn label="إعجاب" disabled={!top} onClick={() => topRef.current?.fling("like")} className="w-[68px] h-[68px] !bg-none h-gradient text-white"><Heart size={32} className="fill-white" /></ActionBtn>
+          <ActionBtn label="إعجاب" disabled={!top} onClick={() => topRef.current?.fling("like")} className="w-[68px] h-[68px] h-gradient !border-transparent text-white shadow-[0_10px_24px_-8px_var(--h-primary)]"><Heart size={32} className="fill-white" /></ActionBtn>
           <ActionBtn label="أرسل رسالة" disabled={!top} onClick={() => top && setMsgFor(top)} className="w-12 h-12 text-h-primary"><MessageCircle size={22} strokeWidth={2.6} /></ActionBtn>
         </div>
       </div>
@@ -202,12 +206,47 @@ export default function ExplorePage() {
       </Sheet>
 
       {/* رسالة مع طلب المحادثة */}
-      <Sheet open={!!msgFor} onClose={() => setMsgFor(null)} title={msgFor ? `رسالة إلى ${msgFor.name}` : ""}>
-        <div className="space-y-4 py-2">
-          <p className="text-sm text-h-text2 leading-7">تصله كطلب محادثة، ويستطيع قبوله أو رفضه.</p>
-          <Field textarea rows={3} maxLength={300} placeholder="اكتب رسالة لطيفة…" value={msg} onChange={(e) => setMsg(e.target.value)} />
-          <Button loading={sending} onClick={sendRequest} disabled={!msg.trim()}>إرسال الطلب</Button>
-        </div>
+      <Sheet open={!!msgFor} onClose={() => setMsgFor(null)} title="رسالة سريعة">
+        {msgFor && (
+          <div className="space-y-4 pb-2">
+            {/* المستلم */}
+            <div className="flex items-center gap-3 rounded-2xl bg-h-input p-3">
+              <Avatar src={msgFor.profileImage} name={msgFor.name} size="md" online={!!msgFor.isOnline} />
+              <div className="min-w-0 flex-1">
+                <p className="font-extrabold truncate">{msgFor.name}{ageOf(msgFor.birthDate) ? <span className="font-semibold text-h-text2"> · {ageOf(msgFor.birthDate)}</span> : null}</p>
+                <p className="text-xs text-h-text2 truncate">{msgFor.country ? countryName(msgFor.country) + " · " : ""}تصله كطلب محادثة يقبله أو يرفضه</p>
+              </div>
+            </div>
+
+            {/* بدايات جاهزة: الضغط يضعها في الحقل للتعديل قبل الإرسال */}
+            <div>
+              <p className="text-xs font-bold text-h-text2 mb-2">ابدأ بواحدة منها</p>
+              <div className="flex flex-wrap gap-2">
+                {OPENERS.map((o) => (
+                  <button key={o} type="button" onClick={() => setMsg(o)}
+                    className={cn("rounded-full border px-3.5 py-2 text-[13px] font-bold transition",
+                      msg === o ? "border-h-primary bg-h-primary/10 text-h-primary" : "border-h-border bg-h-card text-h-text hover:border-h-primary/50")}>
+                    {o}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* الحقل وزرّ الإرسال في صفّ واحد كشريط المحادثة */}
+            <div className="flex items-end gap-2">
+              <div className="relative flex-1">
+                <textarea rows={2} maxLength={MSG_MAX} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="أو اكتب رسالتك…"
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (msg.trim() && !sending) sendRequest(); } }}
+                  className="w-full bg-h-input text-h-text placeholder:text-h-text2/70 rounded-2xl border-[1.5px] border-transparent focus:border-h-primary outline-none resize-none leading-7 px-4 py-2.5 pb-6" />
+                <span className={cn("absolute bottom-1.5 end-3 text-[11px] font-bold", msg.length > MSG_MAX - 30 ? "text-h-warning" : "text-h-text2/70")} dir="ltr">{msg.length}/{MSG_MAX}</span>
+              </div>
+              <button onClick={sendRequest} disabled={!msg.trim() || sending} aria-label="إرسال الطلب"
+                className="w-12 h-12 shrink-0 mb-1.5 rounded-full h-gradient text-white flex items-center justify-center shadow-[0_8px_20px_-8px_var(--h-primary)] transition active:scale-90 disabled:opacity-40">
+                {sending ? <Spinner /> : <Send size={20} className="rtl:-scale-x-100" />}
+              </button>
+            </div>
+          </div>
+        )}
       </Sheet>
 
       {/* تطابق (MatchPopupView) */}
