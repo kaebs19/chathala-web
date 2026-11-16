@@ -242,6 +242,10 @@ export const userAPI = {
   search: (q: string) => api(m(`/users/search?q=${encodeURIComponent(q)}`)),
   report: (reportedUser: string, reason: string, description?: string) =>
     api(m("/reports"), { body: { reportedUser, reason, description } }),
+  /** موقع المتصفح للاكتشاف (المسافة والقريبون). بلا city/country: الخادم يكتب country فوق دولة الملف
+   *  (التطبيق يرسل رمز ISO من الجهاز، والويب لا يملك محوّلاً دون خدمة خارجية) */
+  updateLocation: (latitude: number, longitude: number, accuracy?: number) =>
+    api(m("/users/location"), { method: "PUT", body: { latitude, longitude, ...(typeof accuracy === "number" ? { accuracy } : {}) } }),
 };
 
 // ─────────────────────────────── الإشعارات

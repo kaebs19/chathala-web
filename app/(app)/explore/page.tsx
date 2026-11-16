@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, MessageCircle, RefreshCw, Send, SlidersHorizontal, Star, X, Compass } from "lucide-react";
 import SwipeCardView, { type SwipeCardHandle, type SwipeDir } from "@/components/explore/SwipeCard";
+import LocationPrompt from "@/components/explore/LocationPrompt";
 import Sheet from "@/components/hala/Sheet";
 import Button from "@/components/hala/Button";
 import Avatar from "@/components/hala/Avatar";
@@ -12,7 +13,7 @@ import HalaLogo from "@/components/hala/HalaLogo";
 import { Chip, EmptyState, IconButton, Spinner } from "@/components/hala/Common";
 import { toast } from "@/components/hala/Toast";
 import { chatAPI, exploreAPI } from "@/lib/api";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore, myId } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 import type { SwipeCard } from "@/types";
 import { ageOf, cn } from "@/lib/utils";
@@ -144,6 +145,8 @@ export default function ExplorePage() {
       </header>
 
       <div className="flex-1 min-h-0 flex flex-col items-center px-4 pb-3">
+        {/* بعد التفعيل: البطاقات من جديد بالمسافة والأقرب أولاً */}
+        <LocationPrompt uid={myId(me)} onEnabled={() => { seen.current.clear(); load(1, filters, true); }} />
         <div className="relative w-full max-w-[420px] flex-1 min-h-[360px] max-h-[640px]">
           {loading && !cards.length ? (
             <div className="absolute inset-0 rounded-[28px] bg-h-chip animate-pulse flex items-center justify-center"><Spinner /></div>

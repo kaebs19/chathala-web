@@ -14,6 +14,7 @@ import { useChatStore } from "@/stores/chatStore";
 import { useBadges } from "@/stores/badgeStore";
 import { useStoryStore } from "@/stores/storyStore";
 import { useLudo } from "@/stores/ludoStore";
+import { refreshLocationIfAllowed } from "@/lib/geo";
 import { usePresence } from "@/stores/presenceStore";
 import { useRealtime } from "@/hooks/useRealtime";
 import StoryHost from "@/components/stories/StoryHost";
@@ -171,6 +172,8 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
     if (!id) return;
     setMe(id);
     loadConversations();
+    // موقع الاكتشاف: تحديث صامت لمن منح الإذن من قبل (لا نافذة إذن هنا)
+    refreshLocationIfAllowed(id).catch(() => {});
     useBadges.getState().refresh();
     const onFocus = () => { useBadges.getState().refresh(); };
     window.addEventListener("focus", onFocus);
