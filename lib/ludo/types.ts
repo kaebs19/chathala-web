@@ -61,3 +61,43 @@ export const prizeFor = (l: LudoLeagueInfo, mode: LudoMode, size: number) =>
   mode === "teams" ? l.prize.teams : size === 2 ? l.prize.two : l.prize.four;
 
 export const LEAGUE_NAME: Record<LudoLeague, string> = { bronze: "البرونزي", silver: "الفضي", gold: "الذهبي" };
+
+// ── المرحلة 2: المهام، المتجر، الترتيب، بطاقة اللاعب، العبارات ──
+
+export type LudoMission = { id: string; target: number; progress: number; reward: { coins: number; gems: number }; claimed: boolean };
+export type LudoDaily = { resetsAt: number; missions: LudoMission[] };
+
+export type LudoCoinPack = { id: string; coins: number; gems: number };
+export type LudoStoreInfo = { coinPacks: LudoCoinPack[]; boostCost: number; rerollCosts?: number[] };
+
+export type LudoLeaderRow = { rank: number; id: string; name: string; photo?: string | null; points: number; tier: LudoLeague };
+export type LudoLeaderboard = {
+  weekKey: string; endsAt: number; prizes: { rank: number; gems: number; coins: number }[];
+  top: LudoLeaderRow[]; me: { rank: number | null; points: number };
+};
+
+export type LudoPlayerCard = {
+  id: string; name: string; photo?: string | null; country?: string | null; joinedAt?: number | null;
+  premium?: boolean; isMe?: boolean; canChallenge?: boolean;
+  stats: { played: number; wins: number; losses: number; winRate: number; winStreak: number; bestStreak: number;
+    friendlyPlayed?: number; friendlyWins?: number; title?: string; weekRank?: number | null; weekPoints?: number };
+};
+
+/** عبارة/ملصق ظاهر فوق صاحبه، أو رسالة دردشة (text) */
+export type LudoBubble = { key: string; playerId: string; emote?: string; text?: string; to?: string };
+
+export const MISSION_NAME: Record<string, (n: number) => string> = {
+  play3: (n) => `العب ${n} مباريات`, win1: () => "فُز بمباراة", capture3: (n) => `كُل ${n} قطع للخصم`, friend1: () => "العب مباراة مع صديق",
+};
+export const TITLE_NAME: Record<string, string> = { rookie: "مبتدئ", player: "لاعب", pro: "محترف", legend: "أسطورة" };
+
+// العبارات (phrase_1…16) والملصقات — المعرّفات تطابق utils/ludo/socketHandlers.js، والنصوص GamesStrings.swift
+export const PHRASES = [
+  "يلا العب بسرعة!", "أتحداك!", "الحين أوريك!", "أنا ملك اللودو",
+  "ضربة معلم!", "حركة حلوة", "قربت أفوز", "وش هالحظ!",
+  "لا تزعل", "ليش أكلتني؟", "حظ سعيد", "شكراً",
+  "مرة ثانية؟", "السلام عليكم", "ههههه", "يا ساتر!",
+];
+export const FREE_STICKERS = ["laugh", "angry", "cry", "shocked", "challenge", "wink", "sleepy", "thinking"];
+export const PREMIUM_STICKERS = ["cool", "love", "party", "scared"];
+export const phraseText = (id: string) => (/^phrase_(\d+)$/.test(id) ? PHRASES[Number(id.slice(7)) - 1] : null);

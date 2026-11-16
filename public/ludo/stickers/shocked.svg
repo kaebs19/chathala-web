@@ -1,0 +1,25 @@
+<svg width="104" height="118" viewBox="-6 -16 112 126" role="img" aria-label="مصدوم" xmlns="http://www.w3.org/2000/svg">
+              
+                <path d="M20 97a30 10 0 1 0 60 0a30 10 0 1 0 -60 0z" fill="#0B5A2C" stroke="#1B0D3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0z" fill="#22B05B" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M24 26a9 4.5 0 1 0 18 0a9 4.5 0 1 0 -18 0z" fill="rgba(255,255,255,.75)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M27 29q8-6 16 0" fill="none" stroke="#1B0D3F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M57 29q8-6 16 0" fill="none" stroke="#1B0D3F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M27 44a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z" fill="#FFFFFF" stroke="#1B0D3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M55 44a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z" fill="#FFFFFF" stroke="#1B0D3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M32 45a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M60 45a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M43 68a7 9 0 1 0 14 0a7 9 0 1 0 -14 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+            </svg>

@@ -1,0 +1,23 @@
+<svg width="104" height="118" viewBox="-6 -16 112 126" role="img" aria-label="أتحداك" xmlns="http://www.w3.org/2000/svg">
+              
+                <path d="M20 97a30 10 0 1 0 60 0a30 10 0 1 0 -60 0z" fill="#8A6200" stroke="#1B0D3F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0z" fill="#F7B500" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M24 26a9 4.5 0 1 0 18 0a9 4.5 0 1 0 -18 0z" fill="rgba(255,255,255,.75)" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M27 37l15 2" fill="none" stroke="#1B0D3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M57 31q8-7 15-2" fill="none" stroke="#1B0D3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M30 45h12" fill="none" stroke="#1B0D3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M59 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" fill="#1B0D3F" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M38 65q14 5 26-7" fill="none" stroke="#1B0D3F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+                <path d="M84 20l6-12M90 22l10-6M84 30l12 2" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              
+            </svg>

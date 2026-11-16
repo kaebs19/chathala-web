@@ -5,8 +5,10 @@ import { Bot, Copy, Crown, Gift, Lock, LogIn, Smartphone, Trophy, Users, X } fro
 import Avatar from "@/components/hala/Avatar";
 import { Spinner } from "@/components/hala/Common";
 import { toast } from "@/components/hala/Toast";
-import { LEAGUE_NAME, prizeFor, type LudoLeagueInfo, type LudoMode } from "@/lib/ludo/types";
+import { LEAGUE_NAME, TITLE_NAME, prizeFor, type LudoLeagueInfo, type LudoMode } from "@/lib/ludo/types";
 import { useLudo } from "@/stores/ludoStore";
+import { LeaderboardSheet, LobbyShortcuts, MissionsCard, StoreSheet } from "@/components/ludo/LudoExtras";
+import { PlayerCardSheet } from "@/components/ludo/LudoSocial";
 import { cn } from "@/lib/utils";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -28,6 +30,8 @@ export default function LudoLobby({ me }: { me: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<"store" | "board" | null>(null);
+  const [cardOf, setCardOf] = useState<string | null>(null);
   // ساعة للمكافأة اليومية وقفل الدوري (لا Date.now أثناء الرسم)
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
@@ -76,7 +80,7 @@ export default function LudoLobby({ me }: { me: string }) {
           <span className="text-3xl font-black" dir="ltr">🪙 {fmt(wallet.coins)}</span>
           <span className="text-xl font-extrabold opacity-90" dir="ltr">💎 {fmt(wallet.gems)}</span>
         </div>
-        <p className="mt-1 text-xs opacity-75">{wallet.played} مباراة · {wallet.wins} فوز{wallet.title ? ` · ${wallet.title}` : ""}</p>
+        <p className="mt-1 text-xs opacity-75">{wallet.played} مباراة · {wallet.wins} فوز{wallet.title ? ` · ${TITLE_NAME[wallet.title] || wallet.title}` : ""}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {dailyReady ? (
             <button onClick={() => run("daily", claimDaily)} disabled={!!busy} className="h-10 px-4 rounded-full bg-white text-[#5B1A8C] font-extrabold text-sm flex items-center gap-1.5">
@@ -85,6 +89,12 @@ export default function LudoLobby({ me }: { me: string }) {
           ) : <span className="h-10 px-4 rounded-full bg-white/15 font-bold text-sm flex items-center gap-1.5"><Gift size={16} /> المكافأة اليومية استُلمت</span>}
         </div>
       </div>
+
+      <MissionsCard />
+      <LobbyShortcuts onStore={() => setSheet("store")} onBoard={() => setSheet("board")} />
+      <StoreSheet open={sheet === "store"} onClose={() => setSheet(null)} />
+      <LeaderboardSheet open={sheet === "board"} onClose={() => setSheet(null)} me={me} onPlayer={(id) => setCardOf(id)} />
+      <PlayerCardSheet playerId={cardOf} onClose={() => setCardOf(null)} me={me} muted={false} onToggleMute={() => {}} />
 
       {/* اختيار عدد اللاعبين */}
       <div className="mt-5 grid grid-cols-3 gap-2 p-1 rounded-2xl bg-h-input" role="radiogroup" aria-label="عدد اللاعبين">
@@ -149,7 +159,7 @@ export default function LudoLobby({ me }: { me: string }) {
 
       <p className="mt-6 rounded-2xl bg-h-input px-4 py-3 text-xs text-h-text2 leading-6 flex gap-2">
         <Smartphone size={16} className="shrink-0 mt-0.5" />
-        رصيدك واحد بين الموقع والتطبيق. شراء الجواهر والعملات، والمتجر والمهام والترتيب، في تطبيق هلا.
+        رصيدك واحد بين الموقع والتطبيق. شراء الجواهر والباقات بمال من تطبيق هلا.
       </p>
     </div>
   );

@@ -8,6 +8,7 @@ import AppShell from "@/components/hala/AppShell";
 import HalaLogo from "@/components/hala/HalaLogo";
 import Avatar from "@/components/hala/Avatar";
 import { Spinner } from "@/components/hala/Common";
+import { toast } from "@/components/hala/Toast";
 import { useAuthStore, myId } from "@/stores/authStore";
 import { useChatStore } from "@/stores/chatStore";
 import { useBadges } from "@/stores/badgeStore";
@@ -122,6 +123,29 @@ function TabLink({ href, icon: Icon, label, badge, active }: { href: string; ico
   );
 }
 
+/** تحدٍّ وارد في هلا لودو (صديق أو خصم مباراة انتهت للتوّ) — يظهر فوق أي صفحة */
+function LudoChallengePrompt() {
+  const challenge = useLudo((s) => s.challenge);
+  const reply = useLudo((s) => s.replyChallenge);
+  if (!challenge) return null;
+  const answer = async (accept: boolean) => {
+    const r = await reply(accept);
+    if (!r.ok) toast.error(r.message);
+  };
+  return (
+    <div className="fixed top-4 inset-x-4 z-[95] mx-auto max-w-sm rounded-3xl bg-h-card border border-h-border h-shadow p-4 h-pop" role="alertdialog" aria-label="تحدٍّ في هلا لودو">
+      <div className="flex items-center gap-3">
+        <Avatar src={challenge.from.photo} name={challenge.from.name} size="sm" />
+        <p className="flex-1 font-extrabold leading-6">🎲 {challenge.from.name} يتحداك في هلا لودو</p>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button onClick={() => answer(true)} className="h-11 rounded-full h-gradient text-white font-extrabold">العب</button>
+        <button onClick={() => answer(false)} className="h-11 rounded-full bg-h-input font-bold">لاحقاً</button>
+      </div>
+    </div>
+  );
+}
+
 export default function AppFrame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -213,6 +237,8 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
         </aside>
 
         <main className={cn("flex-1 min-w-0", !immersive && "pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0")}>{children}</main>
+
+        <LudoChallengePrompt />
 
         <StoryHost onReply={(owner, story, text) => replyToStory(owner._id, story._id, text)} />
 

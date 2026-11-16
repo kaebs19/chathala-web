@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bot, Crown, LogOut, RotateCcw, Trophy, WifiOff } from "lucide-react";
+import { Bot, Crown, LogOut, MessageCircle, RotateCcw, Smile, Sparkles, Trophy, WifiOff } from "lucide-react";
 import Avatar from "@/components/hala/Avatar";
 import { Confirm } from "@/components/hala/Sheet";
 import { toast } from "@/components/hala/Toast";
@@ -9,6 +9,8 @@ import LudoBoard, { LudoDie, useLudoAnimation } from "@/components/ludo/LudoBoar
 import { PALETTE, quarterTurns, screenCorner } from "@/lib/ludo/geometry";
 import { LEAGUE_NAME, type LudoGame, type LudoPlayer, type LudoSeat } from "@/lib/ludo/types";
 import { useLudo } from "@/stores/ludoStore";
+import { Bubble, ChatSheet, PlayerCardSheet, useMuted } from "@/components/ludo/LudoSocial";
+import type { LudoBubble } from "@/lib/ludo/types";
 import { cn } from "@/lib/utils";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -25,10 +27,14 @@ function useRemaining(deadline: number | null | undefined, skew: number) {
 }
 
 export default function LudoMatch({ me }: { me: string }) {
-  const { game, ended, skew, act, closeEnded, resume } = useLudo();
+  const { game, ended, skew, act, closeEnded, resume, bubbles, unread } = useLudo();
   const anim = useLudoAnimation(game);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [sending, setSending] = useState(false);
+  // الورقة تُبنى من جديد مع كل فتح (key) — زرّ العبارات يفتحها على تبويبها
+  const [chatOpen, setChatOpen] = useState<false | "chat" | "emotes">(false);
+  const [cardOf, setCardOf] = useState<string | null>(null);
+  const { muted, toggle: toggleMute } = useMuted(me);
 
   const g = game!;
   const mySeat = g.seats.find((s) => s.id === me);
@@ -60,7 +66,10 @@ export default function LudoMatch({ me }: { me: string }) {
   // align: start = جهة اليسار (الزاويتان 0 و3)، end = اليمين
   const seatCard = (s: LudoSeat, align: "start" | "end") => (
     <PlayerChip key={s.id} seat={s} player={player(s.id)} me={me} game={g} align={align}
-      active={g.currentPlayerId === s.id && g.phase !== "ended"} progress={fullMs ? remaining / fullMs : 0} />
+      active={g.currentPlayerId === s.id && g.phase !== "ended"} progress={fullMs ? remaining / fullMs : 0}
+      bubble={muted.includes(s.id) ? undefined : bubbles.find((b) => b.playerId === s.id)}
+      toName={(id) => (id === me ? "أنت" : player(id)?.name)}
+      onOpen={s.isBot ? undefined : () => setCardOf(s.id)} />
   );
 
   const hint = !mySeat ? "" :
@@ -117,6 +126,12 @@ export default function LudoMatch({ me }: { me: string }) {
             {canAct && g.phase === "move" && !g.legalMoves.length && (
               <button onClick={() => run("ludo:pass")} className="h-9 px-3.5 rounded-full bg-h-input font-bold text-sm">تخطَّ الدور</button>
             )}
+            {mySeat && !mySeat.takenOver && g.phase !== "ended" && !g.boosts?.includes(me) && (
+              <button onClick={() => run("ludo:boost")} title="+1 لوزن الستة في هذه المباراة — يراه خصومك"
+                className="h-9 px-3.5 rounded-full bg-[#FFC93C]/15 text-[#B7791F] font-extrabold text-sm flex items-center gap-1.5">
+                <Sparkles size={15} /> نرد الحظ ({g.boostCost ?? 5} 💎)
+              </button>
+            )}
             {g.claimable?.includes(me) && (
               <button onClick={() => run("ludo:claim")} className="h-9 px-3.5 rounded-full h-gradient text-white font-extrabold text-sm flex items-center gap-1.5">
                 <Crown size={15} /> أنهِ المباراة فائزاً
@@ -125,6 +140,20 @@ export default function LudoMatch({ me }: { me: string }) {
           </div>
         </div>
       </div>
+
+      {/* الدردشة والعبارات */}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button onClick={() => setChatOpen("chat")} className="relative h-11 rounded-full bg-h-card border border-h-border font-extrabold text-sm flex items-center justify-center gap-2">
+          <MessageCircle size={17} className="text-h-primary" /> الدردشة
+          {unread > 0 && !chatOpen && <span className="absolute -top-1 end-3 min-w-5 h-5 px-1 rounded-full bg-h-error text-white text-[10px] font-black flex items-center justify-center">{unread}</span>}
+        </button>
+        <button onClick={() => setChatOpen("emotes")} className="h-11 rounded-full bg-h-card border border-h-border font-extrabold text-sm flex items-center justify-center gap-2">
+          <Smile size={17} className="text-[#F59E0B]" /> عبارات وملصقات
+        </button>
+      </div>
+      {chatOpen && <ChatSheet key={chatOpen} open onClose={() => setChatOpen(false)} game={g} me={me} mutedIds={muted} initialTab={chatOpen} />}
+      <PlayerCardSheet playerId={cardOf} onClose={() => setCardOf(null)} me={me} gameId={g.gameId}
+        muted={!!cardOf && muted.includes(cardOf)} onToggleMute={() => cardOf && toggleMute(cardOf)} />
 
       <Confirm open={confirmLeave} onClose={() => setConfirmLeave(false)} danger confirmText="انسحب"
         title="الانسحاب من المباراة؟"
@@ -136,16 +165,18 @@ export default function LudoMatch({ me }: { me: string }) {
   );
 }
 
-function PlayerChip({ seat, player, me, game, active, progress, align }: {
+function PlayerChip({ seat, player, me, game, active, progress, align, bubble, toName, onOpen }: {
   seat: LudoSeat; player?: LudoPlayer; me: string; game: LudoGame; active: boolean; progress: number; align: "start" | "end";
+  bubble?: LudoBubble; toName: (id: string) => string | undefined; onOpen?: () => void;
 }) {
   const c = PALETTE[seat.color];
   const offline = game.offline?.includes(seat.id);
   const left = seat.status === "left";
   const name = seat.id === me ? "أنت" : player?.name || "لاعب";
   return (
-    <div dir="ltr" className={cn("flex items-center gap-2 min-w-0 rounded-2xl px-2 py-1.5 transition", align === "end" ? "flex-row-reverse text-right" : "text-left",
-      active ? "bg-h-card h-shadow" : "opacity-80", left && "opacity-40")}>
+    // relative z-30: فقاعة العبارة فوق اللوحة (تأتي بعده في الترتيب) — ولا opacity على الحاوية كي لا تبهت الفقاعة
+    <div dir="ltr" className={cn("relative z-30 flex items-center gap-2 min-w-0 rounded-2xl px-2 py-1.5 transition", align === "end" ? "flex-row-reverse text-right" : "text-left",
+      active && "bg-h-card h-shadow", left && "grayscale")}>
       <span className="relative shrink-0 rounded-full p-[3px]" style={{
         background: active ? `conic-gradient(${c.base} ${Math.round(progress * 360)}deg, color-mix(in srgb, ${c.base} 18%, transparent) 0)` : c.base,
       }}>
@@ -156,8 +187,10 @@ function PlayerChip({ seat, player, me, game, active, progress, align }: {
         </span>
         {offline && <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-h-error text-white flex items-center justify-center border-2 border-h-card" title="انقطع الاتصال"><WifiOff size={10} /></span>}
       </span>
-      <span className="min-w-0">
-        <span dir="auto" className="block text-[13px] font-extrabold truncate max-w-[110px]">{name}</span>
+      <span className="min-w-0 relative">
+        {bubble && <Bubble emote={bubble.emote} text={bubble.text} toName={bubble.to ? toName(bubble.to) : undefined} />}
+        <button type="button" onClick={onOpen} disabled={!onOpen} dir="auto"
+          className="block text-[13px] font-extrabold truncate max-w-[110px] enabled:hover:underline disabled:cursor-default">{name}</button>
         <span className="block text-[11px] font-bold" style={{ color: c.base }}>
           {left ? "انسحب" : seat.takenOver ? "الكمبيوتر يلعب" : offline ? "انقطع الاتصال" : seat.status === "finished" ? "وصل ✓" : active ? "دوره الآن" : " "}
         </span>
