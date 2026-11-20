@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <Shield size={32} className="text-white" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-black mb-4">سياسة الخصوصية</h1>
-        <p className="text-text-muted">آخر تحديث: ١٤ نوفمبر ٢٠٢٦</p>
+        <p className="text-text-muted">آخر تحديث: ٢٠ نوفمبر ٢٠٢٦</p>
         <Link href="/privacy/en" className="text-accent-pink hover:underline text-sm" lang="en">
           English version
         </Link>
@@ -112,6 +112,12 @@ export default function PrivacyPage() {
             <li>
               بعد انتهائها نحتفظ بنسخة محمية لا يطّلع عليها إلا فريق الإشراف، لمدة <strong>30 يوماً</strong>{" "}
               لمراجعة البلاغات، ثم تُحذف نهائياً تلقائياً — إلا ما يتعلق ببلاغ قيد المراجعة فيُحذف بعد إغلاقه.
+            </li>
+            <li>
+              <strong>فحص تلقائي للصور العامة:</strong> صور القصص وصور الملف الشخصي تُفحص آلياً على خوادمنا قبل
+              نشرها لكشف العُري، دون إرسالها لأي جهة خارجية. الصورة المكشوفة لا تُنشر، ونحتفظ بنسخة منها يراجعها
+              فريق الإشراف وحده مدة أقصاها <strong>90 يوماً</strong> ثم تُحذف. صور المحادثات لا تُفحص على خوادمنا؛ وإن
+              فعّلت «تحذير المحتوى الحساس» في جهازك فإن جهازك نفسه يموّه الصور الحساسة التي تصلك.
             </li>
             <li>
               نحاول منع لقطات الشاشة في الوسائط المؤقتة ونُعلم صاحب القصة بها، لكن لا يمكن منع التصوير بجهاز

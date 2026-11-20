@@ -20,7 +20,7 @@ export default function PrivacyPageEn() {
           <Shield size={32} className="text-white" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-black mb-4">Privacy Policy</h1>
-        <p className="text-text-muted">Last updated: November 14, 2026</p>
+        <p className="text-text-muted">Last updated: November 20, 2026</p>
         <Link href="/privacy" className="text-accent-pink hover:underline text-sm" lang="ar">
           النسخة العربية
         </Link>
@@ -112,6 +112,13 @@ export default function PrivacyPageEn() {
               After they end, we keep a protected copy, accessible only to our moderation team, for{" "}
               <strong>30 days</strong> to review reports. It is then permanently and automatically deleted — except
               content tied to a report under review, which is deleted once the report is closed.
+            </li>
+            <li>
+              <strong>Automatic check of public photos:</strong> story photos and profile photos are checked
+              automatically on our own servers for nudity before they are posted, without sending them to any third
+              party. A photo that is flagged is not posted, and we keep a copy that only our moderation team reviews,
+              for up to <strong>90 days</strong>, then it is deleted. Chat photos are not checked on our servers; if you
+              turn on “Sensitive Content Warning” on your device, your device itself blurs sensitive photos you receive.
             </li>
             <li>
               We try to block screenshots of disappearing media and notify story owners of screenshots, but photos
