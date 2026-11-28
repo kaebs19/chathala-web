@@ -20,7 +20,7 @@ export default function PrivacyPageEn() {
           <Shield size={32} className="text-white" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-black mb-4">Privacy Policy</h1>
-        <p className="text-text-muted">Last updated: November 20, 2026</p>
+        <p className="text-text-muted">Last updated: November 28, 2026</p>
         <Link href="/privacy" className="text-accent-pink hover:underline text-sm" lang="ar">
           النسخة العربية
         </Link>
@@ -100,7 +100,13 @@ export default function PrivacyPageEn() {
           <ul>
             <li>
               <strong>Disappearing photos and videos</strong> disappear for the recipient after viewing or 24 hours
-              after sending, and <strong>stories</strong> disappear 24 hours after posting.
+              after sending, and <strong>stories</strong> disappear for others 24 hours after posting.
+            </li>
+            <li>
+              <strong>Your story archive:</strong> if &ldquo;Save my stories to archive&rdquo; is on (it is on by default and
+              you can turn it off from the archive screen), each story is kept after it ends in a private archive only you
+              can see, and stays on our servers until you delete it &mdash; one story at a time or the whole archive &mdash;
+              or delete your account. A story you delete before it ends is not archived.
             </li>
             <li>
               <strong>Hala+</strong> subscribers may reopen a disappearing photo or video <strong>once</strong> within{" "}
@@ -209,6 +215,7 @@ export default function PrivacyPageEn() {
               again, which restores your account as it was. You can delete it permanently at any time.
             </li>
             <li><strong>Disappearing media and stories after they end:</strong> 30 days, as described above.</li>
+            <li><strong>Your story archive (if on):</strong> until you delete it or delete your account.</li>
             <li><strong>Match results and chat:</strong> kept with the match record, to keep competitions fair and review reports.</li>
             <li>
               <strong>When you delete your account:</strong> your profile data is deleted immediately and your

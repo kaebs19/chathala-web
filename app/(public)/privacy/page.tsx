@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <Shield size={32} className="text-white" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-black mb-4">سياسة الخصوصية</h1>
-        <p className="text-text-muted">آخر تحديث: ٢٠ نوفمبر ٢٠٢٦</p>
+        <p className="text-text-muted">آخر تحديث: ٢٨ نوفمبر ٢٠٢٦</p>
         <Link href="/privacy/en" className="text-accent-pink hover:underline text-sm" lang="en">
           English version
         </Link>
@@ -102,7 +102,12 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <strong>الصور والفيديو المؤقتة</strong> تختفي عند المستلم بعد مشاهدتها أو بعد 24 ساعة من إرسالها،
-              و<strong>القصص</strong> تختفي بعد 24 ساعة من نشرها.
+              و<strong>القصص</strong> تختفي عن الآخرين بعد 24 ساعة من نشرها.
+            </li>
+            <li>
+              <strong>أرشيف قصصك:</strong> إن فعّلت «احفظ قصصي في الأرشيف» (مفعّل افتراضياً ويمكنك إطفاؤه من شاشة
+              الأرشيف)، تُحفظ قصتك بعد انتهائها في أرشيف خاص لا يراه غيرك، وتبقى على خوادمنا حتى تحذفها أنت — قصةً قصة
+              أو الأرشيف كله — أو تحذف حسابك. القصة التي تحذفها قبل انتهائها لا تدخل الأرشيف.
             </li>
             <li>
               لمشتركي <strong>هلا+</strong> إعادة فتح الصورة أو الفيديو المؤقت <strong>مرة واحدة</strong> خلال{" "}
@@ -202,6 +207,7 @@ export default function PrivacyPage() {
               كان. ويمكنك حذفه نهائياً في أي وقت.
             </li>
             <li><strong>الوسائط المؤقتة والقصص بعد انتهائها:</strong> 30 يوماً، كما سبق.</li>
+            <li><strong>أرشيف قصصك (إن فعّلته):</strong> حتى تحذفه أنت أو تحذف حسابك.</li>
             <li><strong>نتائج المباريات ودردشتها:</strong> مع سجلّ المباراة، لحماية عدالة المسابقات ومراجعة البلاغات.</li>
             <li>
               <strong>عند حذف حسابك:</strong> تُحذف بيانات ملفك فوراً وتُفصل رسائلك عن هويتك. ونحتفظ بسجلّات
