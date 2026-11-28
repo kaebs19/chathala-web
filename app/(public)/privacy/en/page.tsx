@@ -109,6 +109,12 @@ export default function PrivacyPageEn() {
               or delete your account. A story you delete before it ends is not archived.
             </li>
             <li>
+              <strong>Highlights:</strong> a story you add to a highlight on your profile stays visible after 24 hours to
+              whoever could see it (everyone, or friends only), and is kept in your archive for that purpose even if the
+              archive is off, until you remove it from the highlight and delete it from your archive. It remains subject to
+              reports and moderation like any story.
+            </li>
+            <li>
               <strong>Hala+</strong> subscribers may reopen a disappearing photo or video <strong>once</strong> within{" "}
               <strong>10 minutes</strong> of first viewing it, if the sender allowed this when sending, and the sender
               is notified of the reopen. During that time the file stays on our servers, then it is handled like any
@@ -215,7 +221,7 @@ export default function PrivacyPageEn() {
               again, which restores your account as it was. You can delete it permanently at any time.
             </li>
             <li><strong>Disappearing media and stories after they end:</strong> 30 days, as described above.</li>
-            <li><strong>Your story archive (if on):</strong> until you delete it or delete your account.</li>
+            <li><strong>Your story archive (if on) and highlights:</strong> until you delete them or delete your account.</li>
             <li><strong>Match results and chat:</strong> kept with the match record, to keep competitions fair and review reports.</li>
             <li>
               <strong>When you delete your account:</strong> your profile data is deleted immediately and your
