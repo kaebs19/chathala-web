@@ -10,7 +10,7 @@ import { cn, formatTime, getImageUrl } from "@/lib/utils";
 function Ticks({ m }: { m: Message }) {
   if (m.local === "sending") return <Clock size={13} className="opacity-80" aria-label="جارٍ الإرسال" />;
   if (m.local === "failed") return <AlertCircle size={14} aria-label="فشل الإرسال" />;
-  if (m.isRead) return <CheckCheck size={15} className="text-[#7DD3FC]" aria-label="مقروءة" />;
+  if (m.isRead) return <CheckCheck size={15} className="text-[#7DE3FF]" aria-label="مقروءة" />;
   if (m.isDelivered) return <CheckCheck size={15} className="opacity-80" aria-label="وصلت" />;
   return <Check size={15} className="opacity-80" aria-label="أُرسلت" />;
 }

@@ -5,7 +5,8 @@ import { MapPin } from "lucide-react";
 import type { SwipeCard as Card } from "@/types";
 import { NameBadges } from "@/components/hala/Badges";
 import { countryName } from "@/lib/countries";
-import { ageOf, cn, getImageUrl, isRecentlyActive } from "@/lib/utils";
+import { ageOf, cn, getImageUrl } from "@/lib/utils";
+import { AWAY_COLOR, resolvePresence } from "@/stores/presenceStore";
 
 export type SwipeDir = "like" | "dislike" | "superlike";
 export type SwipeCardHandle = { fling: (d: SwipeDir) => void };
@@ -25,6 +26,7 @@ const SwipeCardView = forwardRef<SwipeCardHandle, {
 
   const photos = (card.photos?.length ? card.photos : [card.profileImage]).filter(Boolean) as string[];
   const age = ageOf(card.birthDate);
+  const presence = resolvePresence(undefined, undefined, card);
 
   const fling = (d: SwipeDir) => {
     if (leaving) return;
@@ -110,7 +112,8 @@ const SwipeCardView = forwardRef<SwipeCardHandle, {
           <NameBadges u={card} size={20} />
         </div>
         <div className="flex items-center gap-3 mt-1 text-sm opacity-90 flex-wrap">
-          {isRecentlyActive(card) && <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#22C55E]" /> {card.isOnline ? "متصل الآن" : "نشط مؤخراً"}</span>}
+          {presence === "online" && <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#22C55E]" /> متصل</span>}
+          {presence === "away" && <span className="w-2 h-2 rounded-full" style={{ background: AWAY_COLOR }} aria-label="بعيد" />}
           {card.country && <span>{countryName(card.country)}</span>}
           {typeof card.distance === "number" && <span className="flex items-center gap-1"><MapPin size={14} /> {card.distance < 1 ? "أقل من 1 كم" : `${card.distance} كم`}</span>}
         </div>

@@ -16,6 +16,7 @@ import { useStoryStore } from "@/stores/storyStore";
 import { useLudo } from "@/stores/ludoStore";
 import { refreshLocationIfAllowed } from "@/lib/geo";
 import { usePresence } from "@/stores/presenceStore";
+import { useSupport } from "@/stores/supportStore";
 import { useRealtime } from "@/hooks/useRealtime";
 import StoryHost from "@/components/stories/StoryHost";
 import { replyToStory } from "@/lib/storyReply";
@@ -172,6 +173,7 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
     if (!id) return;
     setMe(id);
     loadConversations();
+    useSupport.getState().loadSummary();
     // موقع الاكتشاف: تحديث صامت لمن منح الإذن من قبل (لا نافذة إذن هنا)
     refreshLocationIfAllowed(id).catch(() => {});
     useBadges.getState().refresh();
@@ -188,7 +190,8 @@ export default function AppFrame({ children }: { children: React.ReactNode }) {
     if (ludoGameId && pathname !== "/play") router.push("/play");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ludoGameId]);
-  const unreadTotal = useChatStore((s) => s.conversations.reduce((n, c) => n + (c.isMuted ? 0 : c.unreadCount || 0), 0));
+  const supportUnread = useSupport((s) => s.summary?.unread || 0);
+  const unreadTotal = useChatStore((s) => s.conversations.reduce((n, c) => n + (c.isMuted ? 0 : c.unreadCount || 0), 0)) + supportUnread;
   useEffect(() => { setTitleBadge(unreadTotal); }, [unreadTotal, pathname]);
 
   // شاشة كاملة بلا شريط تبويب على الجوال: غرفة المحادثة وشاشات التحرير

@@ -20,7 +20,8 @@ import { InterestChips, useInterests } from "@/lib/interests";
 import { chatAPI, exploreAPI, privacyAPI, userAPI } from "@/lib/api";
 import { useChatStore } from "@/stores/chatStore";
 import { countryName } from "@/lib/countries";
-import { ageOf, cn, getImageUrl, idOf, isRecentlyActive, lastSeenText } from "@/lib/utils";
+import { ageOf, cn, getImageUrl, idOf } from "@/lib/utils";
+import { AWAY_COLOR, usePresenceOf } from "@/stores/presenceStore";
 import type { User } from "@/types";
 
 export default function UserProfilePage() {
@@ -45,6 +46,9 @@ export default function UserProfilePage() {
   const [msgOpen, setMsgOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const presence = usePresenceOf(u);
+  // محادثة قائمة بيننا (مقبولة أو معلّقة) ← «افتح المحادثة» بدل طلب جديد (كـ UserProfileView في iOS)
+  const openConv = conv && (conv.status === "accepted" || conv.status === "pending") ? conv : null;
 
   useEffect(() => {
     if (me && id === me) { router.replace("/profile"); return; }
@@ -84,7 +88,7 @@ export default function UserProfilePage() {
   };
 
   const message = () => {
-    if (conv && conv.status !== "rejected" && conv.status !== "cancelled" && conv.status !== "expired") router.push(`/chats/${conv._id}`);
+    if (openConv) router.push(`/chats/${openConv._id}`);
     else setMsgOpen(true);
   };
 
@@ -116,7 +120,6 @@ export default function UserProfilePage() {
   }
 
   const age = ageOf(u.birthDate);
-  const active = isRecentlyActive(u);
 
   return (
     <div className="max-w-2xl mx-auto pb-28 lg:pb-10">
@@ -151,7 +154,8 @@ export default function UserProfilePage() {
           <NameBadges u={u} size={20} />
         </div>
         <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-sm text-h-text2 mt-1">
-          {active ? <span className="flex items-center gap-1.5 text-h-success font-bold"><span className="w-2 h-2 rounded-full bg-[#22C55E]" />{u.isOnline ? "متصل الآن" : "نشط مؤخراً"}</span> : lastSeenText(u) && <span>{lastSeenText(u)}</span>}
+          {presence === "online" && <span className="flex items-center gap-1.5 text-h-success font-bold"><span className="w-2 h-2 rounded-full bg-[#22C55E]" />متصل</span>}
+          {presence === "away" && <span className="w-2.5 h-2.5 rounded-full" style={{ background: AWAY_COLOR }} aria-label="بعيد" title="بعيد" />}
           {u.country && <span className="flex items-center gap-1"><MapPin size={14} />{countryName(u.country)}{typeof u.distance === "number" ? ` · ${u.distance} كم` : ""}</span>}
           {u.joinDate && <span className="flex items-center gap-1"><Calendar size={14} />انضم {new Date(u.joinDate).toLocaleDateString("ar-SA", { month: "long", year: "numeric" })}</span>}
         </div>
@@ -176,7 +180,7 @@ export default function UserProfilePage() {
             <Heart size={24} className={liked ? "fill-white" : ""} />
           </button>
           <button onClick={superLike} aria-label="سوبر لايك" className="w-[52px] h-[52px] rounded-full flex items-center justify-center bg-h-card border border-h-border text-[#3B82F6] active:scale-90"><Star size={22} /></button>
-          <Button onClick={message} className="flex-1"><MessageCircle size={20} /> {conv?.status === "accepted" ? "المحادثة" : conv?.status === "pending" ? "عرض الطلب" : "أرسل رسالة"}</Button>
+          <Button onClick={message} className="flex-1"><MessageCircle size={20} /> {openConv ? "افتح المحادثة" : "أرسل رسالة"}</Button>
         </div>
       </div>
 

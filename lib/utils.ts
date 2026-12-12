@@ -93,21 +93,7 @@ export function photoUrls(u?: { profileImage?: string | null; photos?: unknown[]
   return list.map((x) => getImageUrl(x));
 }
 
-/** متصل الآن أو نشط خلال الساعة (كما في iOS: livePresenceDotStyle) */
-export function isRecentlyActive(u?: { isOnline?: boolean; lastLogin?: string | null; lastSeen?: string | null } | null): boolean {
-  if (!u) return false;
-  if (u.isOnline) return true;
-  const t = u.lastLogin || u.lastSeen;
-  return !!t && Date.now() - new Date(t).getTime() < 60 * 60 * 1000;
-}
-
-export function lastSeenText(u?: { isOnline?: boolean; lastLogin?: string | null; lastSeen?: string | null } | null): string {
-  if (!u) return "";
-  if (u.isOnline) return "متصل الآن";
-  const t = u.lastLogin || u.lastSeen;
-  if (!t) return "";
-  return `آخر ظهور ${formatDate(t)}`;
-}
+// الحضور (متصل/بعيد) في stores/presenceStore.ts — «آخر ظهور» أُزيل كلياً (١٢ ديسمبر، قرار المالك)
 
 export function chatTime(date: string): string {
   const d = new Date(date);

@@ -4,10 +4,11 @@ import { cn, getImageUrl, type ImageVariant } from "@/lib/utils";
 
 const SIZES = { xs: 28, sm: 40, md: 52, lg: 64, xl: 96, xxl: 120 } as const;
 
-/** AvatarView: صورة دائرية + نقطة الحضور + حلقة ذهبية لهلا+ */
+/** AvatarView: صورة دائرية + نقطة الحضور (خضراء متصل، صفراء بعيد) + حلقة ذهبية لهلا+ */
 export default function Avatar({
-  src, name, size = "md", online, premium, className, variant,
-}: { src?: string | null; name?: string; size?: keyof typeof SIZES; online?: boolean; premium?: boolean; className?: string; variant?: ImageVariant }) {
+  src, name, size = "md", online, presence, premium, className, variant,
+}: { src?: string | null; name?: string; size?: keyof typeof SIZES; online?: boolean; presence?: "online" | "away" | null; premium?: boolean; className?: string; variant?: ImageVariant }) {
+  const state = presence !== undefined ? presence : online ? "online" : null;
   const px = SIZES[size];
   const [failed, setFailed] = useState(false);
   const v = variant || (px <= 64 ? "thumb" : "medium");
@@ -25,8 +26,10 @@ export default function Avatar({
           <span className="font-bold text-h-primary" style={{ fontSize: px * 0.4 }}>{initial}</span>
         )}
       </span>
-      {online && (
-        <span className="absolute bottom-0 end-0 rounded-full bg-[#22C55E] border-2 border-h-card" style={{ width: dot, height: dot }} aria-label="متصل" />
+      {state && (
+        <span className="absolute bottom-0 end-0 rounded-full border-2 border-h-card"
+          style={{ width: dot, height: dot, background: state === "online" ? "#22C55E" : "#FFC107" }}
+          aria-label={state === "online" ? "متصل" : "بعيد"} />
       )}
     </span>
   );

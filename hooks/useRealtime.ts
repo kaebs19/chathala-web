@@ -7,6 +7,7 @@ import { useChatStore } from "@/stores/chatStore";
 import { usePresence } from "@/stores/presenceStore";
 import { useBadges } from "@/stores/badgeStore";
 import { useLudo } from "@/stores/ludoStore";
+import { useSupport, type SupportMessage } from "@/stores/supportStore";
 import { toast } from "@/components/hala/Toast";
 import { idOf } from "@/lib/utils";
 import type { Message } from "@/types";
@@ -34,6 +35,7 @@ export function useRealtime(enabled: boolean) {
       // مباراة لودو مفتوحة: الحالة ربما تقدّمت أثناء الانقطاع، والعودة تلغي «منقطع» عند الخصم
       if (useLudo.getState().game) useLudo.getState().resume();
       chat().loadConversations();
+      useSupport.getState().loadSummary();
       const active = chat().active;
       if (active) chat().loadMessages(active);
     };
@@ -78,8 +80,25 @@ export function useRealtime(enabled: boolean) {
     s.on("message-deleted", (d: { messageId?: string; conversationId?: string }) =>
       d?.messageId && d.conversationId && chat().onDeleted(String(d.conversationId), String(d.messageId)));
 
-    s.on("user:online", (d: { userId?: string }) => d?.userId && pres().set(String(d.userId), true));
-    s.on("user:offline", (d: { userId?: string }) => d?.userId && pres().set(String(d.userId), false));
+    // 🟢🟡 الحضور: user:presence هو المصدر (online/away/offline)؛ user:online/offline للخوادم القديمة
+    s.on("user:presence", (d: { userId?: string; state?: string; lastSeen?: string }) => {
+      if (!d?.userId) return;
+      const st = d.state === "online" || d.state === "away" ? d.state : "offline";
+      pres().setLive(String(d.userId), st, st === "offline" ? (d.lastSeen ? new Date(d.lastSeen).getTime() : Date.now()) : null);
+    });
+    s.on("user:online", (d: { userId?: string }) => {
+      if (d?.userId && !pres().live[String(d.userId)]) pres().setLive(String(d.userId), "online");
+    });
+    s.on("user:offline", (d: { userId?: string }) => d?.userId && pres().setLive(String(d.userId), "offline", Date.now()));
+
+    // 💬 مركز البلاغات
+    s.on("support:message", (d: { message?: SupportMessage; unread?: number }) => {
+      const wasOpen = useSupport.getState().isOpen;
+      useSupport.getState().onSocket(d);
+      if (!wasOpen && d?.message?.from === "team") {
+        showBrowserNotification("مركز البلاغات", "رسالة جديدة", { tag: "support", href: "/chats/support" });
+      }
+    });
 
     s.on("conversation:request", (d: { conversationId?: string; from?: { name?: string } }) => {
       if (d?.conversationId) chat().fetchConversation(String(d.conversationId));

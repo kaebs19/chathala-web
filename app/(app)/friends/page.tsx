@@ -10,8 +10,8 @@ import { Chip, EmptyState, Spinner, TopBar } from "@/components/hala/Common";
 import { toast } from "@/components/hala/Toast";
 import { friendAPI } from "@/lib/api";
 import { useChatStore } from "@/stores/chatStore";
-import { usePresence } from "@/stores/presenceStore";
-import { formatDate, isRecentlyActive, lastSeenText } from "@/lib/utils";
+import { usePresence, resolvePresence } from "@/stores/presenceStore";
+import { formatDate } from "@/lib/utils";
 import type { User } from "@/types";
 
 type Friend = { friendshipId: string; since?: string; conversationId?: string | null; user: User & { _id: string } };
@@ -27,7 +27,8 @@ export default function FriendsPage() {
   const [sent, setSent] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState<Friend | null>(null);
   const [remove, setRemove] = useState<Friend | null>(null);
-  const online = usePresence((s) => s.online);
+  const live = usePresence((s) => s.live);
+  const seen = usePresence((s) => s.seen);
   const fetchConversation = useChatStore((s) => s.fetchConversation);
 
   const load = useCallback(async () => {
@@ -81,14 +82,14 @@ export default function FriendsPage() {
       {!friends ? <div className="py-20 flex justify-center"><Spinner /></div> : (
         <ul className="divide-y divide-h-divider">
           {tab === "friends" && (friends.length ? friends.map((f) => {
-            const on = online[f.user._id] ?? isRecentlyActive(f.user);
+            const pr = resolvePresence(live[f.user._id], seen[f.user._id], f.user);
             return (
               <li key={f.friendshipId} className="flex items-center gap-3 px-4 py-3">
                 <Link href={`/profile/${f.user._id}`} className="flex items-center gap-3 flex-1 min-w-0">
-                  <Avatar src={f.user.profileImage} name={f.user.name} size="md" online={!!on} premium={f.user.isPremium} />
+                  <Avatar src={f.user.profileImage} name={f.user.name} size="md" presence={pr} premium={f.user.isPremium} />
                   <span className="min-w-0">
                     <span className="flex items-center gap-1.5"><span className="font-bold truncate">{f.user.name}</span><NameBadges u={f.user} size={14} /></span>
-                    <span className="block text-xs text-h-text2 truncate">{on ? "متصل الآن" : lastSeenText(f.user) || (f.since ? `صديقان منذ ${formatDate(f.since)}` : "")}</span>
+                    <span className="block text-xs text-h-text2 truncate">{pr === "online" ? "متصل" : f.since ? `صديقان منذ ${formatDate(f.since)}` : ""}</span>
                   </span>
                 </Link>
                 {f.conversationId && <Link href={`/chats/${f.conversationId}`} aria-label={`مراسلة ${f.user.name}`} className="w-10 h-10 rounded-full bg-h-primary/10 text-h-primary flex items-center justify-center"><MessageCircle size={19} /></Link>}

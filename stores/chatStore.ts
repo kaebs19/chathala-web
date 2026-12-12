@@ -2,7 +2,8 @@
 
 import { create } from "zustand";
 import type { Conversation, Message } from "@/types";
-import { chatAPI } from "@/lib/api";
+import { chatAPI, presenceAPI } from "@/lib/api";
+import { usePresence, type Live } from "@/stores/presenceStore";
 import { idOf } from "@/lib/utils";
 
 type Thread = { items: Message[]; hasMore: boolean; nextBefore: string | null; loaded: boolean; loadingOlder?: boolean };
@@ -14,6 +15,23 @@ const CACHE = (me: string) => `hala-cache:conversations:${me}`;
 function sortConvs(list: Conversation[]) {
   const t = (c: Conversation) => new Date(c.lastMessage?.createdAt || c.updatedAt || c.createdAt).getTime();
   return [...list].sort((a, b) => t(b) - t(a));
+}
+
+/** متصل/بعيد لأطراف القائمة (POST /statuses) — الغائب عن presence أخفى حضوره */
+async function refreshPresence(list: Conversation[], me: string) {
+  const ids = Array.from(new Set(list.flatMap((c) => (c.participants || []).map((p) => idOf(p)).filter((x) => x && x !== me)))).slice(0, 200);
+  if (!ids.length) return;
+  const r = await presenceAPI.statuses(ids);
+  const p = (r.data as { presence?: Record<string, { state?: string; lastSeen?: string | null }> } | undefined)?.presence;
+  if (!r.success || !p) return;
+  const out: Record<string, { state: Live; seenAt?: number | null }> = {};
+  for (const id of ids) {
+    const v = p[id];
+    if (!v) { out[id] = { state: "hidden" }; continue; }
+    const st: Live = v.state === "online" || v.state === "away" ? v.state : "offline";
+    out[id] = { state: st, seenAt: v.lastSeen ? new Date(v.lastSeen).getTime() : null };
+  }
+  usePresence.getState().merge(out);
 }
 
 export function convIdOf(m: Message): string {
@@ -124,6 +142,7 @@ export const useChatStore = create<ChatState>((set, get) => {
         const list = sortConvs(d.conversations.map((c) => (c._id === active ? { ...c, unreadCount: 0 } : c)));
         set({ conversations: list, loaded: true });
         try { localStorage.setItem(CACHE(me), JSON.stringify(list.slice(0, 100))); } catch {}
+        refreshPresence(list, me);
       } else set({ loaded: true });
     },
 

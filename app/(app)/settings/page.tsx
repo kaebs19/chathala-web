@@ -129,7 +129,7 @@ export default function SettingsPage() {
         <Section title="الخصوصية">
           {!p ? <div className="py-6 flex justify-center"><Spinner size={22} /></div> : (
             <>
-              <Row icon={Clock} color="#10B981" title="إظهار آخر ظهور" subtitle="إن أخفيته لن ترى آخر ظهور الآخرين أيضاً" end={sw("showLastSeen", "إظهار آخر ظهور")} />
+              <Row icon={Clock} color="#10B981" title="إظهار حالة الاتصال" subtitle="إن أخفيتها لن ترى حالة الآخرين أيضاً" end={sw("showLastSeen", "إظهار حالة الاتصال")} />
               <Row icon={Cake} color="#F59E0B" title="إظهار عمري" end={sw("showAge", "إظهار عمري")} />
               <Row icon={Globe2} color="#3B82F6" title="إظهار دولتي" end={sw("showCountry", "إظهار دولتي")} />
               <Row icon={MapPin} color="#EF4444" title="إظهار المسافة" end={sw("showDistance", "إظهار المسافة")} />

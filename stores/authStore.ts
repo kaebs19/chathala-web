@@ -9,6 +9,7 @@ import { useStoryStore } from "@/stores/storyStore";
 import { useBadges } from "@/stores/badgeStore";
 import { usePresence } from "@/stores/presenceStore";
 import { useLudo } from "@/stores/ludoStore";
+import { useSupport } from "@/stores/supportStore";
 
 /** يمحو كل ما يخصّ الحساب الحالي من الذاكرة: عند الخروج، وعند الدخول بحساب غير الذي في الذاكرة */
 function resetAccountData() {
@@ -16,7 +17,8 @@ function resetAccountData() {
   useChatStore.getState().reset();
   useStoryStore.getState().reset();
   useBadges.getState().set(0);
-  usePresence.setState({ connected: false, online: {} });
+  usePresence.setState({ connected: false, live: {}, seen: {} });
+  useSupport.getState().reset();
   useLudo.getState().reset();
 }
 

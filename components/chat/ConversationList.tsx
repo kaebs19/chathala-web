@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, CheckCheck, Image as ImageIcon, Inbox, MessageCircle, Search, BellOff } from "lucide-react";
@@ -9,8 +9,10 @@ import StoryBar from "@/components/stories/StoryBar";
 import { NameBadges } from "@/components/hala/Badges";
 import { Chip, EmptyState, Spinner, TopBar } from "@/components/hala/Common";
 import { useChatStore, senderIdOf } from "@/stores/chatStore";
-import { usePresence } from "@/stores/presenceStore";
-import { chatTime, cn, idOf, isRecentlyActive } from "@/lib/utils";
+import { usePresence, resolvePresence } from "@/stores/presenceStore";
+import { useSupport } from "@/stores/supportStore";
+import SupportRow from "@/components/chat/support/SupportRow";
+import { chatTime, cn, idOf } from "@/lib/utils";
 import type { Conversation, Message, User } from "@/types";
 
 type Tab = "all" | "unread" | "requests" | "sent";
@@ -54,7 +56,9 @@ export function previewText(m?: Message | null): string {
 export default function ConversationList() {
   const pathname = usePathname();
   const { conversations, loaded, me, typing } = useChatStore();
-  const online = usePresence((s) => s.online);
+  const live = usePresence((s) => s.live);
+  const seen = usePresence((s) => s.seen);
+  const support = useSupport((s) => s.summary);
   const router = useRouter();
   const params = useSearchParams();
   const fromUrl = params.get("tab");
@@ -78,6 +82,15 @@ export default function ConversationList() {
     return l;
   }, [conversations, tab, q, me, requests, sent]);
 
+  // «مركز البلاغات» صفّ بموضع آخر رسالة فيه (كـ ChatsView.supportInsertIndex) — في «الكل» بلا بحث فقط
+  const supportSlot = useMemo(() => {
+    if (tab !== "all" || q.trim() || !support) return -1;
+    const at = new Date(support.lastMessage.createdAt).getTime();
+    if (!at) return 0;
+    const i = list.findIndex((c) => new Date(c.lastMessage?.createdAt || c.updatedAt || c.createdAt).getTime() < at);
+    return i < 0 ? list.length : i;
+  }, [tab, q, support, list]);
+
   return (
     <div className="flex flex-col h-full">
       <TopBar title="المحادثات" sub={
@@ -99,19 +112,19 @@ export default function ConversationList() {
         {tab === "all" && !q && <div className="border-b border-h-divider"><StoryBar /></div>}
         {!loaded && !conversations.length ? (
           <div className="py-16 flex justify-center"><Spinner /></div>
-        ) : !list.length ? (
+        ) : !list.length && supportSlot < 0 ? (
           tab === "requests" ? <EmptyState icon={Inbox} title="لا طلبات جديدة" text="طلبات المحادثة التي تصلك تظهر هنا." />
             : tab === "sent" ? <EmptyState icon={Inbox} title="لا طلبات مُرسلة" text="الطلبات التي ترسلها بانتظار القبول تظهر هنا." />
             : <EmptyState icon={MessageCircle} title={q ? "لا نتائج" : "لا محادثات بعد"} text={q ? undefined : "ابدأ من الاكتشاف: أعجب أو أرسل رسالة."} />
         ) : (
           <ul>
-            {list.map((c) => {
+            {list.map((c, index) => {
               const p = partnerOf(c, me);
               const active = pathname === `/chats/${c._id}`;
               const unread = c.unreadCount || 0;
               const lm = c.lastMessage;
               const mine = lm && senderIdOf(lm) === me;
-              const isOnline = p && (online[idOf(p)] ?? isRecentlyActive(p));
+              const presence = p ? resolvePresence(live[idOf(p)], seen[idOf(p)], p) : null;
               const blocked = blockStateOf(c);
               // أخفى حسابه أو موقوف: محايد رمادي «غير متاح» (لا «محظور» لمن أخفاه بنفسه)
               const gone = !!(p?.isDeactivatedAccount || p?.isSuspendedAccount);
@@ -119,10 +132,12 @@ export default function ConversationList() {
                 ? (c.initialMessage?.content || "يريد محادثتك")
                 : previewText(lm) || (c.status === "pending" ? "بانتظار القبول" : "ابدأ المحادثة");
               return (
-                <li key={c._id}>
+                <Fragment key={c._id}>
+                {index === supportSlot && support && <SupportRow summary={support} active={pathname === "/chats/support"} />}
+                <li>
                   <Link href={`/chats/${c._id}`}
                     className={cn("flex items-center gap-3 px-4 py-3 transition", active ? "bg-h-primary/10" : "hover:bg-h-input/60")}>
-                    <Avatar src={blocked === "blockedMe" || gone ? null : p?.profileImage} name={p?.name} size="md" online={!blocked && !gone && !!isOnline} premium={!gone && p?.isPremium} className={gone ? "grayscale opacity-60" : undefined} />
+                    <Avatar src={blocked === "blockedMe" || gone ? null : p?.profileImage} name={p?.name} size="md" presence={!blocked && !gone ? presence : null} premium={!gone && p?.isPremium} className={gone ? "grayscale opacity-60" : undefined} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className={cn("truncate text-[15px]", unread ? "font-extrabold" : "font-bold", gone && "text-h-text2")}>{p?.name || "مستخدم"}</span>
@@ -133,7 +148,7 @@ export default function ConversationList() {
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        {mine && !typing[c._id] && (lm?.isRead ? <CheckCheck size={15} className="text-h-primary shrink-0" /> : lm?.isDelivered ? <CheckCheck size={15} className="text-h-text2 shrink-0" /> : <Check size={15} className="text-h-text2 shrink-0" />)}
+                        {mine && !typing[c._id] && (lm?.isRead ? <CheckCheck size={15} className="text-[#0EA5E9] shrink-0" aria-label="قُرئت" /> : lm?.isDelivered ? <CheckCheck size={15} className="text-h-text2 shrink-0" /> : <Check size={15} className="text-h-text2 shrink-0" />)}
                         {lm?.type === "image" && !typing[c._id] && <ImageIcon size={14} className="text-h-text2 shrink-0 hidden" />}
                         <span className={cn("truncate text-sm", typing[c._id] ? "text-h-primary font-semibold" : unread ? "text-h-text font-semibold" : "text-h-text2")}>
                           {gone || blocked === "blockedMe" ? "غير متاح" : blocked === "iBlocked" ? "محظور" : preview}
@@ -145,8 +160,10 @@ export default function ConversationList() {
                     </div>
                   </Link>
                 </li>
+                </Fragment>
               );
             })}
+            {supportSlot === list.length && support && <SupportRow summary={support} active={pathname === "/chats/support"} />}
           </ul>
         )}
       </div>

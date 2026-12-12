@@ -18,12 +18,12 @@ import { useStickers } from "@/lib/stickers";
 import { useAuthStore } from "@/stores/authStore";
 import { blockStateOf, partnerOf } from "@/components/chat/ConversationList";
 import { useChatStore, senderIdOf } from "@/stores/chatStore";
-import { usePresence } from "@/stores/presenceStore";
+import { usePresenceOf } from "@/stores/presenceStore";
 import { emitSocket } from "@/hooks/useRealtime";
 import { chatAPI, privacyAPI } from "@/lib/api";
 import { compressImage } from "@/lib/image";
 import { VoiceRecorder, VOICE_MAX_SECONDS } from "@/lib/voice";
-import { cn, idOf, isRecentlyActive, lastSeenText } from "@/lib/utils";
+import { cn, idOf } from "@/lib/utils";
 import type { Message } from "@/types";
 
 const REACTIONS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
@@ -46,7 +46,7 @@ export default function ChatRoomPage() {
   const typing = useChatStore((s) => !!s.typing[id]);
   const st = useChatStore.getState;
   const partner = conv ? partnerOf(conv, me) : undefined;
-  const partnerOnline = usePresence((s) => (partner ? s.online[idOf(partner)] : undefined));
+  const presence = usePresenceOf(partner);
 
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<Message | null>(null);
@@ -349,8 +349,9 @@ export default function ChatRoomPage() {
   const closed = conv && ["rejected", "cancelled", "expired"].includes(conv.status || "");
   const gone = !!(partner?.isDeactivatedAccount || partner?.isSuspendedAccount);
   const canSend = !!conv && !block_ && !gone && !pendingIn && !pendingOut && !closed;
-  const online = !block_ && !gone && (partnerOnline ?? isRecentlyActive(partner));
-  const status = typing ? "يكتب…" : gone ? "غير متاح" : block_ ? "" : partnerOnline ? "متصل الآن" : partnerOnline === false ? "" : lastSeenText(partner);
+  // متصل ← نقطة خضراء + «متصل»؛ بعيد ← نقطة صفراء وحدها؛ غير متصل ← لا شيء («آخر ظهور» أُزيل)
+  const shown = !block_ && !gone ? presence : null;
+  const status = typing ? "يكتب…" : gone ? "غير متاح" : shown === "online" ? "متصل" : "";
 
   if (missing) {
     return (
@@ -368,7 +369,7 @@ export default function ChatRoomPage() {
         <button onClick={() => router.push("/chats")} aria-label="رجوع" className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-h-input"><ArrowRight size={22} /></button>
         {partner ? (
           <Link href={`/profile/${idOf(partner)}`} className="flex items-center gap-3 min-w-0 flex-1">
-            <Avatar src={block_ === "blockedMe" || gone ? null : partner.profileImage} name={partner.name} size="sm" online={!!online} premium={!gone && partner.isPremium} className={gone ? "grayscale opacity-60" : undefined} />
+            <Avatar src={block_ === "blockedMe" || gone ? null : partner.profileImage} name={partner.name} size="sm" presence={shown} premium={!gone && partner.isPremium} className={gone ? "grayscale opacity-60" : undefined} />
             <span className="min-w-0">
               <span className="flex items-center gap-1.5"><span className="font-extrabold truncate">{partner.name}</span><NameBadges u={partner} size={15} /></span>
               <span className={cn("block text-xs truncate", typing ? "text-h-primary font-bold" : "text-h-text2")}>{status || " "}</span>

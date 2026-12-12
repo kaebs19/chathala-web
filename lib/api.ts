@@ -292,3 +292,17 @@ export const friendAPI = {
   decline: (friendshipId: string) => api(m(`/friends/requests/${friendshipId}/decline`), { method: "POST" }),
   remove: (userId: string) => api(m(`/friends/${userId}`), { method: "DELETE" }),
 };
+
+// ─────────────────────────────── الحضور (متصل/بعيد) لقائمة مستخدمين
+export const presenceAPI = {
+  /** { presence: { <id>: { state, lastSeen } } } — الغائب عن presence أخفى حضوره */
+  statuses: (userIds: string[]) => api(m("/statuses"), { body: { userIds } }),
+};
+
+// ─────────────────────────────── مركز البلاغات (محادثة الفريق، utils/supportThread.js في الخادم)
+export const supportAPI = {
+  summary: () => api(m("/support/summary")),
+  thread: () => api(m("/support")),
+  read: () => api(m("/support/read"), { method: "POST" }),
+  send: (text: string) => api(m("/support/messages"), { body: { text } }),
+};
