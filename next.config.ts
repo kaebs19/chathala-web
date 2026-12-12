@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       { source: "/requests", destination: "/chats", permanent: true },
       { source: "/matches", destination: "/chats", permanent: true },
       { source: "/settings/privacy", destination: "/settings", permanent: true },
+      // الإنجليزية تحت /en لكل الصفحات إلا السياسة (رابط App Store Connect = /privacy/en) — /en/privacy كان 404 في Search Console
+      { source: "/en/privacy", destination: "/privacy/en", permanent: true },
     ];
   },
   async rewrites() {
