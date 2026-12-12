@@ -22,6 +22,19 @@ function resetAccountData() {
   useLudo.getState().reset();
 }
 
+/**
+ * هل يحتاج إكمال الملف (تاريخ الميلاد والجنس) بعد الدخول؟
+ * ردّ Google/Apple لا يحمل birthDate ولا gender (id/name/email فقط) — فالحكم منه وحده كان
+ * يرسل كل حساب قديم لـ «تاريخ ميلادك» في كل دخول. الحساب القائم يُتحقَّق منه بـ /auth/me.
+ */
+export async function needsProfileCompletion(p: AuthPayload): Promise<boolean> {
+  if (p.isNewUser) return true;
+  const has = (u?: User | null) => !!(u?.birthDate && u?.gender);
+  if (has(p.user)) return false;
+  const full = await useAuthStore.getState().loadUser();
+  return full ? !has(full) : false;
+}
+
 type AuthPayload = { token?: string; refreshToken?: string; user?: User; isNewUser?: boolean };
 
 function extract(res: ApiResult<AuthPayload>): AuthPayload {

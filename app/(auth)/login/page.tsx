@@ -8,7 +8,7 @@ import Button from "@/components/hala/Button";
 import Field from "@/components/hala/Field";
 import SocialButtons, { OrDivider } from "@/components/hala/SocialButtons";
 import { authAPI, type ApiResult } from "@/lib/api";
-import { authErrorMessage, useAuthStore } from "@/stores/authStore";
+import { authErrorMessage, needsProfileCompletion, useAuthStore } from "@/stores/authStore";
 
 function safeNext(n: string | null) {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/explore";
@@ -23,11 +23,10 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const finish = (res: ApiResult) => {
+  const finish = async (res: ApiResult) => {
     const p = acceptSession(res);
     if (!p) { setError(authErrorMessage(res)); return; }
-    const u = p.user;
-    if (p.isNewUser || (u && (!u.birthDate || !u.gender))) router.replace("/register?step=profile");
+    if (await needsProfileCompletion(p)) router.replace("/register?step=profile");
     else router.replace(safeNext(params.get("next")));
   };
 

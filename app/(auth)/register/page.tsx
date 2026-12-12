@@ -10,7 +10,7 @@ import SocialButtons, { OrDivider } from "@/components/hala/SocialButtons";
 import { toast } from "@/components/hala/Toast";
 import { authAPI, getToken, type ApiResult } from "@/lib/api";
 import { compressImage } from "@/lib/image";
-import { authErrorMessage, useAuthStore } from "@/stores/authStore";
+import { authErrorMessage, needsProfileCompletion, useAuthStore } from "@/stores/authStore";
 import { cn } from "@/lib/utils";
 import { ARAB_FIRST, COUNTRIES } from "@/lib/countries";
 
@@ -59,6 +59,8 @@ function RegisterFlow() {
     if (!getToken()) { router.replace("/login"); return; }
     loadUser().then((u) => {
       if (!u) return;
+      // الملف مكتمل أصلاً (رابط قديم/زرّ رجوع) ← لا يُسأل عن ميلاده مرة أخرى
+      if (u.birthDate && u.gender) { router.replace("/explore"); return; }
       if (u.birthDate) setBirthDate(u.birthDate.slice(0, 10));
       if (u.country) setCountry(u.country);
       if (u.gender) setGender(u.gender);
@@ -145,11 +147,10 @@ function RegisterFlow() {
     else setI(i + 1);
   };
 
-  const onSocial = (res: ApiResult) => {
+  const onSocial = async (res: ApiResult) => {
     const p = acceptSession(res);
     if (!p) { setError(authErrorMessage(res)); return; }
-    const u = p.user;
-    if (p.isNewUser || (u && (!u.birthDate || !u.gender))) {
+    if (await needsProfileCompletion(p)) {
       router.replace("/register?step=profile");
       setI(0);
     } else router.replace("/explore");
