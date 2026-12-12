@@ -8,6 +8,9 @@ const tajawal = Tajawal({
   weight: ["400", "500", "700", "900"],
   variable: "--font-tajawal",
   display: "swap",
+  // كل الصفحات داخل .hala (Cairo) — Tajawal احتياط فقط. كان preload يجلب ملفاته الثمانية (~78KB)
+  // مع كل زيارة وينافس LCP على الجوال (PageSpeed ١٢ ديسمبر). بلا preload يُجلب إن استُعمل فعلاً.
+  preload: false,
 });
 
 // خط التطبيق (Cairo كما في iOS) — للصفحات داخل .hala
