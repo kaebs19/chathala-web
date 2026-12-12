@@ -173,7 +173,8 @@ export default function UserProfilePage() {
       </div>
 
       {/* الإجراءات */}
-      <div className="fixed lg:sticky bottom-0 inset-x-0 lg:mt-4 bg-h-bg/90 backdrop-blur-xl border-t border-h-border lg:border-0 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:bg-transparent z-30">
+      {/* فوق شريط التبويب على الجوال (64px + المنطقة الآمنة) — كان يغطّي الأزرار كلها */}
+      <div className="fixed lg:sticky bottom-[calc(64px+env(safe-area-inset-bottom))] lg:bottom-0 inset-x-0 lg:mt-4 bg-h-bg/90 backdrop-blur-xl border-t border-h-border lg:border-0 px-4 py-3 lg:bg-transparent z-30">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
           <button onClick={toggleLike} aria-pressed={liked} aria-label={liked ? "إلغاء الإعجاب" : "إعجاب"}
             className={cn("w-[52px] h-[52px] rounded-full flex items-center justify-center border transition active:scale-90", liked ? "h-gradient text-white border-transparent" : "bg-h-card border-h-border text-h-primary")}>
